@@ -509,7 +509,251 @@
       countTo(tl, q(svg, '.bal'), 14.25, 15.15, 1, 2.7, v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
       tl.to(q(svg, '.pb'), { scaleX: 1, duration: 2.7, ease: 'none' }, 1).to({}, { duration: 1.4 });
       return tl;
+    },
+    /* ---------- Partner hero (partner/index.html) ---------- */
+    /* Earn: a task queue completes row by row; each reward flies into the USDT balance */
+    pearn(svg) {
+      const kws = ['indoor plant care', 'best running shoes', 'easy vegan recipes', 'home office desk', 'travel insurance'];
+      const ys = kws.map((_, i) => 70 + i * 50);
+      const days = [22, 30, 18, 36, 28, 40, 14];
+      svg.innerHTML = header('PARTNER DASHBOARD', '● ONLINE', C.good) +
+        panel(24, 54, 252, 270) +
+        kws.map((k, i) => { const y = ys[i]; return `<g class="trow">
+          <rect class="rb" x="32" y="${y}" width="236" height="42" rx="7" fill="${C.bg}" stroke="${C.line}"/>
+          <circle cx="52" cy="${y + 21}" r="11" fill="${C.a1}" fill-opacity=".14"/>
+          <circle cx="50.5" cy="${y + 19.5}" r="4" fill="none" stroke="${C.a1}" stroke-width="1.6"/><line x1="53.5" y1="${y + 22.5}" x2="57" y2="${y + 26}" stroke="${C.a1}" stroke-width="1.6" stroke-linecap="round"/>
+          ${T(70, y + 18, k, 9, C.ink, 'font-weight="600"')}${T(70, y + 31, 'search · visit · ~3 min', 7, C.steel)}
+          ${T(258, y + 18, '$0.15', 9, C.good, 'text-anchor="end" font-weight="700"')}
+          <text class="st" x="258" y="${y + 31}" text-anchor="end" font-size="6.5" letter-spacing=".8" fill="${C.steel}">QUEUED</text>
+          <rect class="pf" x="34" y="${y + 38}" width="232" height="2.5" rx="1.2" fill="${C.a1}"/></g>`; }).join('') +
+        panel(288, 54, 148, 128, 'BALANCE · USDT') +
+        `<text class="bal" x="300" y="108" font-size="25" font-weight="700" fill="${C.ink}">$14.40</text>` +
+        `<text class="today" x="300" y="126" font-size="8" fill="${C.good}">+$0.00 today</text>` +
+        `<text class="cnt" x="300" y="150" font-size="7.5" fill="${C.steel}">0 / 5 tasks done</text>` +
+        `<rect x="300" y="158" width="124" height="5" rx="2.5" fill="${C.line}"/><rect class="dp" x="300" y="158" width="124" height="5" rx="2.5" fill="${C.good}"/>` +
+        `<circle class="pulse" cx="362" cy="100" r="20" fill="none" stroke="${C.good}" stroke-width="2" opacity="0"/>` +
+        panel(288, 192, 148, 132, 'EARNINGS · 7 DAYS') +
+        `<line x1="298" y1="304" x2="426" y2="304" stroke="${C.line}"/>` +
+        days.map((h, i) => `<rect class="bar${i === 6 ? ' today-bar' : ''}" x="${301 + i * 18}" y="${304 - h * 1.8}" width="11" height="${h * 1.8}" rx="2.5" fill="${i === 6 ? C.good : C.a1}" opacity="${i === 6 ? 1 : .45}"/>`).join('') +
+        ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => T(306.5 + i * 18, 316, d, 6.5, C.steel, 'text-anchor="middle"')).join('') +
+        kws.map(() => `<g class="coin" opacity="0"><circle r="8" fill="${C.gold}"/><circle r="5.5" fill="none" stroke="#fff" stroke-opacity=".55"/><text y="3" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">₮</text></g>`).join('');
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 });
+      const rows = qa(svg, '.trow'), st = qa(svg, '.st'), pf = qa(svg, '.pf'), rb = qa(svg, '.rb'), coins = qa(svg, '.coin');
+      const bal = q(svg, '.bal'), today = q(svg, '.today'), cnt = q(svg, '.cnt'), tb = q(svg, '.today-bar');
+      tl.set(pf, { scaleX: 0, transformOrigin: '0% 50%' }).set(st, { textContent: 'QUEUED', attr: { fill: C.steel } })
+        .set(rb, { attr: { stroke: C.line } }).set(coins, { opacity: 0 }).set(bal, { textContent: '$14.40' })
+        .set(today, { textContent: '+$0.00 today' }).set(cnt, { textContent: '0 / 5 tasks done' })
+        .set(q(svg, '.dp'), { scaleX: 0, transformOrigin: '0% 50%' }).set(tb, { scaleY: 1, transformOrigin: '50% 100%' });
+      tl.from(rows, { opacity: 0, x: -14, stagger: .07, duration: .4, ease: 'power3.out' }, 0)
+        .from(qa(svg, '.bar'), { scaleY: 0, transformOrigin: '50% 100%', stagger: .05, duration: .5, ease: 'back.out(1.8)' }, .1);
+      ys.forEach((y, k) => {
+        const at = .55 + k * .95;
+        tl.set(st[k], { textContent: 'IN PROGRESS', attr: { fill: C.a1 } }, at)
+          .set(rb[k], { attr: { stroke: C.a1 } }, at)
+          .to(pf[k], { scaleX: 1, duration: .5, ease: 'power1.inOut' }, at)
+          .set(st[k], { textContent: '✓ DONE', attr: { fill: C.good } }, at + .5)
+          .set(rb[k], { attr: { stroke: C.good } }, at + .5)
+          .fromTo(coins[k], { opacity: 1, attr: { transform: `translate(250 ${y + 14}) scale(.4)` } },
+            { attr: { transform: 'translate(362 100) scale(1)' }, duration: .5, ease: 'power2.in' }, at + .5)
+          .to(coins[k], { opacity: 0, duration: .12 }, at + 1)
+          .fromTo(q(svg, '.pulse'), { attr: { r: 12 }, opacity: .9 }, { attr: { r: 34 }, opacity: 0, duration: .5, ease: 'power2.out', immediateRender: false }, at + 1)
+          .fromTo(bal, { scale: 1.12, transformOrigin: '0% 50%' }, { scale: 1, duration: .35, ease: 'back.out(3)', immediateRender: false }, at + 1)
+          .set(today, { textContent: '+$' + (.15 * (k + 1)).toFixed(2) + ' today' }, at + 1)
+          .set(cnt, { textContent: (k + 1) + ' / 5 tasks done' }, at + 1)
+          .to(q(svg, '.dp'), { scaleX: (k + 1) / 5, duration: .3 }, at + 1)
+          .to(tb, { scaleY: 1 + (k + 1) * .45, duration: .35, ease: 'back.out(2)' }, at + 1);
+        countTo(tl, bal, 14.40 + .15 * k, 14.55 + .15 * k, at + 1, .3, v => '$' + v.toFixed(2));
+      });
+      tl.to({}, { duration: 1.2 });
+      return tl;
+    },
+
+    /* The work: search a keyword, click the target, browse the page, visit gets verified */
+    pwork(svg) {
+      const results = [['greenthumb.blog', 0], ['plantcare.wiki', 0], ['plant-haven.shop', 1], ['leafy.forum', 0]];
+      const line = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="${C.line2}"/>`;
+      const leaf = (x, y, r, s) => `<ellipse cx="${x}" cy="${y}" rx="${7 * s}" ry="${15 * s}" transform="rotate(${r} ${x} ${y})" fill="${C.good}" opacity=".75"/>`;
+      svg.innerHTML = header('TASK · KEYWORD VISIT', 'ACTIVE', C.a1) +
+        `<defs><clipPath id="pwClip"><rect x="25" y="81" width="262" height="242" rx="5"/></clipPath></defs>` +
+        panel(24, 54, 264, 270) +
+        `<circle cx="38" cy="67" r="3" fill="${C.bad}"/><circle cx="48" cy="67" r="3" fill="${C.gold}"/><circle cx="58" cy="67" r="3" fill="${C.good}"/>` +
+        `<rect x="70" y="60" width="208" height="15" rx="7.5" fill="${C.bg}" stroke="${C.line}"/>` +
+        `<text class="url" x="80" y="70.5" font-size="7" fill="${C.steel}">search.engine/?q=</text>` +
+        `<line x1="24" y1="80" x2="288" y2="80" stroke="${C.line}"/>` +
+        `<g clip-path="url(#pwClip)">
+          <g class="gview">
+            <text x="156" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="${C.a1}" class="t-display">search</text>
+            <rect x="40" y="118" width="232" height="24" rx="12" fill="${C.bg}" stroke="${C.line2}"/>
+            <circle cx="55" cy="130" r="4.5" fill="none" stroke="${C.dim}" stroke-width="1.4"/><line x1="58.5" y1="133.5" x2="62" y2="137" stroke="${C.dim}" stroke-width="1.4"/>
+            <text class="kw" x="70" y="133.5" font-size="9.5" fill="${C.ink}"></text><rect class="caret" x="70" y="124" width="1.4" height="12" fill="${C.a1}"/>
+            ${results.map(([u, t], i) => `<g class="res${t ? ' target' : ''}"><rect class="rr" x="40" y="${154 + i * 40}" width="232" height="34" rx="6" fill="${t ? C.a1 : C.panel}" fill-opacity="${t ? .08 : 1}" stroke="${t ? C.a1 : C.line}"/>
+              ${T(50, 167 + i * 40, u, 8, t ? C.a1 : C.dim, 'font-weight="700"')}${line(50, 174 + i * 40, 120 + (i * 31) % 70)}
+              ${t ? `<rect x="226" y="${160 + i * 40}" width="38" height="12" rx="6" fill="${C.a1}"/><text x="245" y="${168.5 + i * 40}" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">TARGET</text>` : ''}</g>`).join('')}
+          </g>
+          <g class="sview" opacity="0"><g class="scont">
+            <rect x="34" y="88" width="244" height="92" rx="8" fill="${C.good}" fill-opacity=".12"/>
+            ${leaf(230, 140, -25, 1.2)}${leaf(248, 136, 20, 1)}${leaf(239, 128, 0, 1.3)}<rect x="226" y="148" width="26" height="22" rx="4" fill="${C.gold}" opacity=".8"/>
+            <text x="46" y="118" font-size="13" font-weight="700" fill="${C.ink}" class="t-display">Indoor Plant</text>
+            <text x="46" y="134" font-size="13" font-weight="700" fill="${C.ink}" class="t-display">Care Guide</text>
+            ${line(46, 146, 120)}${line(46, 155, 96)}
+            <rect x="46" y="163" width="52" height="11" rx="5.5" fill="${C.good}"/><text x="72" y="171" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">READ MORE</text>
+            ${[0, 1, 2, 3, 4, 5].map(i => line(40, 196 + i * 11, 232 - (i % 3) * 38)).join('')}
+            ${[0, 1, 2].map(i => `<rect x="${40 + i * 80}" y="266" width="72" height="54" rx="6" fill="${[C.good, C.a2, C.gold][i]}" fill-opacity=".18"/>${leaf(76 + i * 80, 292, [-15, 10, 0][i], .9)}${line(40 + i * 80, 326, 60)}`).join('')}
+            ${[0, 1, 2, 3, 4, 5, 6].map(i => line(40, 346 + i * 11, 232 - (i % 4) * 30)).join('')}
+            <rect x="40" y="430" width="232" height="40" rx="6" fill="${C.a1}" fill-opacity=".1" stroke="${C.a1}" stroke-opacity=".4"/>
+          </g>
+          <rect class="thumb" x="281" y="86" width="3.5" height="58" rx="1.75" fill="${C.steel}" opacity=".6"/></g>
+        </g>` +
+        `<g class="cursor" transform="translate(200 300)"><path d="M0 0 L0 14 L4 10 L7 17 L9.5 16 L6.5 9 L12 9 Z" fill="${C.ink}" stroke="${C.bg}" stroke-width="1"/></g>` +
+        `<circle class="ripple" cx="0" cy="0" r="4" fill="none" stroke="${C.a1}" stroke-width="2" opacity="0"/>` +
+        panel(300, 54, 136, 270, 'TIME ON SITE') +
+        `<circle cx="368" cy="128" r="32" fill="none" stroke="${C.line}" stroke-width="6"/>` +
+        `<circle class="ring" cx="368" cy="128" r="32" fill="none" stroke="${C.good}" stroke-width="6" stroke-linecap="round" stroke-dasharray="201.1" stroke-dashoffset="201.1" transform="rotate(-90 368 128)"/>` +
+        `<text class="timer" x="368" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="${C.ink}">0:00</text>` +
+        T(368, 176, 'target ≥ 3:00', 7, C.steel, 'text-anchor="middle"') +
+        ['Keyword searched', 'Target clicked', 'Page engaged'].map((s, i) => `<g class="chk"><rect x="312" y="${192 + i * 22}" width="12" height="12" rx="3.5" fill="none" stroke="${C.line2}"/>
+          <g class="tick"><rect x="312" y="${192 + i * 22}" width="12" height="12" rx="3.5" fill="${C.good}"/><path d="M315 ${198 + i * 22} l2.4 2.4 l4.2 -4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+          ${T(330, 201 + i * 22, s, 7.5, C.dim)}</g>`).join('') +
+        `<g class="stamp"><rect x="310" y="268" width="116" height="44" rx="9" fill="${C.good}"/>
+          <text x="368" y="286" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" letter-spacing="1">✓ VISIT VERIFIED</text>
+          <text x="368" y="302" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">+$0.15 USDT</text></g>`;
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .9 });
+      const kw = q(svg, '.kw'), cur = q(svg, '.cursor'), rip = q(svg, '.ripple'), url = q(svg, '.url');
+      const res = qa(svg, '.res'), ticks = qa(svg, '.tick'), stamp = q(svg, '.stamp'), timer = q(svg, '.timer');
+      tl.set(kw, { textContent: '' }).set(url, { textContent: 'search.engine/?q=' }).set(q(svg, '.gview'), { opacity: 1 })
+        .set(q(svg, '.sview'), { opacity: 0 }).set(q(svg, '.scont'), { attr: { transform: 'translate(0 0)' } })
+        .set(q(svg, '.thumb'), { attr: { y: 86 } }).set(res, { opacity: 0 }).set(ticks, { scale: 0, transformOrigin: '50% 50%' })
+        .set(stamp, { scale: 0, opacity: 0, transformOrigin: '50% 50%' }).set(q(svg, '.ring'), { attr: { 'stroke-dashoffset': 201.1 } })
+        .set(timer, { textContent: '0:00' }).set(cur, { attr: { transform: 'translate(200 300)' } }).set(rip, { opacity: 0 });
+      tl.to(q(svg, '.caret'), { opacity: 0, repeat: 5, yoyo: true, duration: .2, ease: 'steps(1)' }, 0);
+      typeTo(tl, kw, 'indoor plant care', .15, 1.1, q(svg, '.caret'));
+      tl.set(url, { textContent: 'search.engine/?q=indoor+plant+care' }, 1.3)
+        .to(res, { opacity: 1, stagger: .08, duration: .3 }, 1.3)
+        .from(res, { x: -10, stagger: .08, duration: .35, ease: 'power2.out', immediateRender: false }, 1.3)
+        .to(ticks[0], { scale: 1, duration: .35, ease: 'back.out(3)' }, 1.4)
+        .to(cur, { attr: { transform: 'translate(150 240)' }, duration: .7, ease: 'power2.inOut' }, 1.6)
+        .set(rip, { attr: { cx: 151, cy: 241, r: 4 }, opacity: 1 }, 2.35)
+        .to(rip, { attr: { r: 24 }, opacity: 0, duration: .5 }, 2.35)
+        .to(q(svg, '.target .rr'), { attr: { 'fill-opacity': .22 }, duration: .15, yoyo: true, repeat: 1 }, 2.35)
+        .to(ticks[1], { scale: 1, duration: .35, ease: 'back.out(3)' }, 2.4)
+        .set(url, { textContent: 'plant-haven.shop/care-guide' }, 2.6)
+        .to(q(svg, '.gview'), { opacity: 0, duration: .25 }, 2.6)
+        .fromTo(q(svg, '.sview'), { opacity: 0 }, { opacity: 1, duration: .35, immediateRender: false }, 2.75)
+        .to(cur, { attr: { transform: 'translate(210 210)' }, duration: .5, ease: 'power2.inOut' }, 2.8);
+      [[-70, 3.4], [-160, 4.1], [-220, 4.8]].forEach(([y, at]) => {
+        tl.to(q(svg, '.scont'), { attr: { transform: `translate(0 ${y})` }, duration: .55, ease: 'power2.inOut' }, at)
+          .to(q(svg, '.thumb'), { attr: { y: 86 - y * .78 }, duration: .55, ease: 'power2.inOut' }, at);
+      });
+      tl.to(q(svg, '.ring'), { attr: { 'stroke-dashoffset': 0 }, duration: 2.7, ease: 'none' }, 2.8);
+      countTo(tl, timer, 0, 222, 2.8, 2.7, v => { const s = Math.round(v); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); });
+      tl.to(ticks[2], { scale: 1, duration: .35, ease: 'back.out(3)' }, 5.4)
+        .to(stamp, { scale: 1, opacity: 1, duration: .55, ease: 'back.out(2.2)' }, 5.55)
+        .fromTo(stamp, { rotation: -6 }, { rotation: 0, duration: .6, ease: 'elastic.out(1,.5)', immediateRender: false }, 5.55)
+        .to({}, { duration: 1.4 });
+      return tl;
+    },
+
+    /* Payouts: balance crosses the $10 minimum, withdraw unlocks, USDT travels over BEP20 to the wallet */
+    ppayout(svg) {
+      const mx = 36, mw = 250, minX = mx + mw * .5; // meter: $0 .. $20, $10 marker in the middle
+      const blocks = [148, 222, 296];
+      svg.innerHTML = header('WITHDRAW · USDT BEP20', 'MIN $10', C.gold, 'sc-status minlbl') +
+        panel(24, 54, 412, 104, 'AVAILABLE BALANCE') +
+        `<text class="bal" x="36" y="104" font-size="25" font-weight="700" fill="${C.ink}">$6.20</text>` +
+        `<text class="hint" x="146" y="103" font-size="7.5" fill="${C.gold}">$3.80 to go</text>` +
+        `<rect x="${mx}" y="120" width="${mw}" height="8" rx="4" fill="${C.line}"/>` +
+        `<rect class="mfill" x="${mx}" y="120" width="${mw}" height="8" rx="4" fill="${C.gold}"/>` +
+        `<line x1="${minX}" y1="114" x2="${minX}" y2="134" stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="2 2"/>` +
+        `<rect class="minpill" x="${minX - 22}" y="136" width="44" height="13" rx="6.5" fill="${C.ink}"/><text x="${minX}" y="145" text-anchor="middle" font-size="7" font-weight="700" fill="${C.bg}">MIN $10</text>` +
+        T(mx, 145, '$0', 7, C.steel) + T(mx + mw, 145, '$20', 7, C.steel, 'text-anchor="end"') +
+        `<g class="btn"><rect class="btnbg" x="310" y="82" width="114" height="34" rx="9" fill="${C.line}"/>
+          <g class="lock"><rect x="324" y="97" width="11" height="9" rx="2" fill="${C.steel}" class="lockbody"/><path class="shackle" d="M326.5 97 v-3 a3 3 0 0 1 6 0 v3" fill="none" stroke="${C.steel}" stroke-width="1.6"/></g>
+          <text class="btnt" x="378" y="103" text-anchor="middle" font-size="9" font-weight="700" letter-spacing=".8" fill="${C.steel}">WITHDRAW</text></g>` +
+        `<text class="addr" x="310" y="134" font-size="7" fill="${C.steel}">to 0x8f2…3a2c · BEP20</text>` +
+        panel(24, 168, 412, 92, 'BEP20 NETWORK') +
+        `<line x1="62" y1="222" x2="396" y2="222" stroke="${C.line2}" stroke-width="2" stroke-dasharray="3 4"/>` +
+        `<line class="lit" x1="62" y1="222" x2="396" y2="222" stroke="${C.a2}" stroke-width="2"/>` +
+        `<circle cx="62" cy="222" r="15" fill="${C.a1}"/><text x="62" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">S</text>` +
+        T(62, 250, 'SEOTIZE', 6.5, C.steel, 'text-anchor="middle"') +
+        blocks.map((x, i) => `<g class="blk"><rect class="bb" x="${x - 24}" y="207" width="48" height="30" rx="6" fill="${C.panel}" stroke="${C.line2}"/>
+          <rect x="${x - 16}" y="214" width="32" height="3" rx="1.5" fill="${C.line2}"/><rect x="${x - 16}" y="221" width="22" height="3" rx="1.5" fill="${C.line2}"/><rect x="${x - 16}" y="228" width="27" height="3" rx="1.5" fill="${C.line2}"/>
+          ${T(x, 250, '#' + (38412071 + i), 6.5, C.steel, 'text-anchor="middle"')}</g>`).join('') +
+        `<g class="wal"><rect x="380" y="208" width="34" height="28" rx="6" fill="${C.good}"/><rect x="400" y="216" width="14" height="12" rx="3" fill="#fff" fill-opacity=".35"/><circle cx="406" cy="222" r="2" fill="#fff"/></g>` +
+        T(397, 250, 'YOUR WALLET', 6.5, C.steel, 'text-anchor="middle"') +
+        `<text class="conf" x="424" y="186" text-anchor="end" font-size="7.5" fill="${C.steel}">0/15 confirmations</text>` +
+        `<g class="coin" opacity="0" transform="translate(62 222) scale(1)"><circle r="9" fill="${C.gold}"/><circle r="6.5" fill="none" stroke="#fff" stroke-opacity=".55"/><text y="3.2" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">₮</text></g>` +
+        `<text class="recv" x="397" y="200" text-anchor="middle" font-size="9" font-weight="700" fill="${C.good}" opacity="0">+$15.15</text>` +
+        panel(24, 270, 412, 54) +
+        `<line x1="80" y1="288" x2="380" y2="288" stroke="${C.line}" stroke-width="3" stroke-linecap="round"/>` +
+        `<line class="sline" x1="80" y1="288" x2="380" y2="288" stroke="${C.good}" stroke-width="3" stroke-linecap="round"/>` +
+        [['Requested', 80], ['Processing · 24–48h', 230], ['Paid', 380]].map(([s, x]) => `<g class="step"><circle cx="${x}" cy="288" r="7" fill="${C.panel}" stroke="${C.line2}" stroke-width="2"/>
+          <circle class="sdot" cx="${x}" cy="288" r="7" fill="${C.good}"/><path class="sck" d="M${x - 3} 288 l2 2 l4 -4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${T(x, 312, s, 7.5, C.dim, 'text-anchor="middle"')}</g>`).join('') +
+        `<g class="cursor" opacity="0" transform="translate(250 200)"><path d="M0 0 L0 14 L4 10 L7 17 L9.5 16 L6.5 9 L12 9 Z" fill="${C.ink}" stroke="${C.bg}" stroke-width="1"/></g>` +
+        `<circle class="ripple" cx="0" cy="0" r="4" fill="none" stroke="${C.good}" stroke-width="2" opacity="0"/>`;
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 });
+      const bal = q(svg, '.bal'), hint = q(svg, '.hint'), mfill = q(svg, '.mfill'), btnbg = q(svg, '.btnbg'), btnt = q(svg, '.btnt');
+      const cur = q(svg, '.cursor'), rip = q(svg, '.ripple'), coin = q(svg, '.coin'), bb = qa(svg, '.bb');
+      const sdots = qa(svg, '.sdot'), scks = qa(svg, '.sck'), conf = q(svg, '.conf'), minlbl = q(svg, '.minlbl');
+      const lockC = [q(svg, '.lockbody'), q(svg, '.shackle')];
+      const START = 6.2, END = 15.15, cross = .25 + 1.5 * (10 - START) / (END - START);
+      tl.set(bal, { textContent: '$' + START.toFixed(2) }).set(hint, { textContent: '$3.80 to go', attr: { fill: C.gold }, opacity: 1 })
+        .set(mfill, { scaleX: START / 20, transformOrigin: '0% 50%', attr: { fill: C.gold } })
+        .set(btnbg, { attr: { fill: C.line } }).set(btnt, { attr: { fill: C.steel } }).set(lockC[0], { attr: { fill: C.steel } })
+        .set(lockC[1], { attr: { stroke: C.steel }, y: 0 }).set(q(svg, '.btn'), { scale: 1, transformOrigin: '50% 50%' })
+        .set(minlbl, { textContent: 'MIN $10', attr: { fill: C.gold } })
+        .set(cur, { opacity: 1, attr: { transform: 'translate(250 200)' } }).set(rip, { opacity: 0 }).set(coin, { opacity: 0, attr: { transform: 'translate(62 222) scale(1)' } })
+        .set(bb, { attr: { stroke: C.line2, fill: C.panel } }).set(q(svg, '.lit'), { scaleX: 0, transformOrigin: '0% 50%' })
+        .set(q(svg, '.sline'), { scaleX: 0, transformOrigin: '0% 50%' }).set(sdots, { scale: 0, transformOrigin: '50% 50%' }).set(scks, { opacity: 0 })
+        .set(conf, { textContent: '0/15 confirmations' }).set(q(svg, '.recv'), { opacity: 0, y: 0 });
+      // 1. balance climbs past the $10 minimum
+      tl.to(mfill, { scaleX: END / 20, duration: 1.5, ease: 'none' }, .25);
+      countTo(tl, bal, START, END, .25, 1.5, v => '$' + v.toFixed(2));
+      tl.set(hint, { textContent: 'ready to withdraw ✓', attr: { fill: C.good } }, cross)
+        .to(mfill, { attr: { fill: C.good }, duration: .2 }, cross)
+        .fromTo(q(svg, '.minpill'), { scale: 1.25, transformOrigin: '50% 50%' }, { scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, cross)
+        .set(minlbl, { textContent: 'UNLOCKED', attr: { fill: C.good } }, cross)
+        .to(lockC[1], { y: -3, duration: .25, ease: 'back.out(3)' }, cross)
+        .to(btnbg, { attr: { fill: C.good }, duration: .3 }, cross)
+        .to(btnt, { attr: { fill: '#fff' }, duration: .3 }, cross)
+        .to(lockC[0], { attr: { fill: '#fff' }, duration: .3 }, cross)
+        .to(lockC[1], { attr: { stroke: '#fff' }, duration: .3 }, cross);
+      // 2. click withdraw
+      tl.to(cur, { attr: { transform: 'translate(392 104)' }, duration: .65, ease: 'power2.inOut' }, 1.85)
+        .to(q(svg, '.btn'), { scale: .93, duration: .1, yoyo: true, repeat: 1 }, 2.5)
+        .set(rip, { attr: { cx: 393, cy: 105, r: 4 }, opacity: 1 }, 2.5)
+        .to(rip, { attr: { r: 30 }, opacity: 0, duration: .55 }, 2.5)
+        .to(sdots[0], { scale: 1, duration: .35, ease: 'back.out(3)' }, 2.6).to(scks[0], { opacity: 1, duration: .2 }, 2.75)
+        .to(mfill, { scaleX: 0, duration: .5, ease: 'power2.in' }, 2.7)
+        .set(hint, { textContent: 'withdrawal requested', attr: { fill: C.a1 } }, 2.7)
+        .to(cur, { attr: { transform: 'translate(430 330)' }, opacity: 0, duration: .5 }, 2.8);
+      countTo(tl, bal, END, 0, 2.7, .5, v => '$' + v.toFixed(2));
+      // 3. coin rides the BEP20 chain, blocks confirm
+      tl.to(q(svg, '.sline'), { scaleX: .5, duration: .5, ease: 'power2.inOut' }, 2.9)
+        .to(sdots[1], { scale: 1, duration: .35, ease: 'back.out(3)' }, 3.3)
+        .set(coin, { opacity: 1 }, 3.0)
+        .to(q(svg, '.lit'), { scaleX: 1, duration: 1.8, ease: 'none' }, 3.0)
+        .to(coin, { attr: { transform: 'translate(397 222) scale(1)' }, duration: 1.8, ease: 'none' }, 3.0)
+        .to(coin, { attr: { transform: 'translate(397 222) scale(0)' }, opacity: 0, duration: .25 }, 4.8);
+      blocks.forEach((x, i) => {
+        const at = 3.0 + 1.8 * (x - 62) / (397 - 62);
+        tl.to(bb[i], { attr: { stroke: C.a2 }, duration: .15 }, at - .1)
+          .to(bb[i], { attr: { fill: C.a2 }, duration: .3 }, at)
+          .to(bb[i], { attr: { fill: C.panel }, duration: .5 }, at + .35);
+      });
+      countTo(tl, conf, 0, 15, 3.0, 1.9, v => Math.round(v) + '/15 confirmations');
+      // 4. paid
+      tl.to(scks[1], { opacity: 1, duration: .2 }, 4.8)
+        .to(q(svg, '.sline'), { scaleX: 1, duration: .4, ease: 'power2.inOut' }, 4.8)
+        .to(sdots[2], { scale: 1, duration: .4, ease: 'back.out(3)' }, 5.15).to(scks[2], { opacity: 1, duration: .2 }, 5.3)
+        .fromTo(q(svg, '.wal'), { scale: 1.25, transformOrigin: '50% 50%' }, { scale: 1, duration: .5, ease: 'elastic.out(1,.45)', immediateRender: false }, 4.85)
+        .to(q(svg, '.recv'), { opacity: 1, y: -8, duration: .45, ease: 'power2.out' }, 4.9)
+        .set(hint, { textContent: 'paid · USDT received', attr: { fill: C.good } }, 5.2)
+        .set(minlbl, { textContent: 'PAID', attr: { fill: C.good } }, 5.2)
+        .to({}, { duration: 1.6 });
+      return tl;
     }
+
   };
 
   /* =====================================================================
