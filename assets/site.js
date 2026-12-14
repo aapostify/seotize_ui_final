@@ -142,6 +142,59 @@
   const q = (svg, s) => svg.querySelector(s);
   const qa = (svg, s) => svg.querySelectorAll(s);
 
+  /* ---- Partner scene kit: shapes shared by the partner hero scenes ---- */
+  const IND = '#6366f1', IND2 = '#4f46e5'; // the partner dashboard's own indigo
+  const B = (x, y, s, size, fill, extra = '') => { // body-font text; merges any class="" in extra
+    const m = extra.match(/class="([^"]*)"/);
+    const cls = ['t-body', ...(m ? m[1].split(/\s+/).filter(c => c && c !== 't-body') : [])].join(' ');
+    return T(x, y, s, size, fill, `class="${cls}" ` + extra.replace(/class="[^"]*"/, ''));
+  };
+  const CURSOR = (x, y) => `<g class="cursor" transform="translate(${x} ${y})"><path d="M0 0 L0 14 L4 10 L7 17 L9.5 16 L6.5 9 L12 9 Z" fill="${C.ink}" stroke="${C.bg}" stroke-width="1"/></g>`;
+  const RIPPLE = col => `<circle class="ripple" cx="0" cy="0" r="4" fill="none" stroke="${col}" stroke-width="2" opacity="0"/>`;
+  const gemShape = (s = 1) => `<g transform="scale(${s})"><path d="M-12 -6 L-6 -13 L6 -13 L12 -6 L0 12 Z" fill="${C.a2}"/><path d="M-12 -6 H12 L0 12Z" fill="${C.a1}" opacity=".55"/><path d="M-12 -6 H12 M-6 -13 L-3 -6 L0 12 M6 -13 L3 -6 L0 12" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/><path d="M-5 -10 L-2.5 -6.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g>`;
+  function clickAt(tl, svg, x, y, at, move = .5) { // move the cursor in, then click at `at`
+    const cur = svg.querySelector('.cursor'), rip = svg.querySelector('.ripple');
+    tl.to(cur, { attr: { transform: `translate(${x} ${y})` }, duration: move, ease: 'power2.inOut' }, at - move - .05)
+      .set(rip, { attr: { cx: x + 1, cy: y + 1, r: 4 }, opacity: 1 }, at)
+      .to(rip, { attr: { r: 20 }, opacity: 0, duration: .45, ease: 'power2.out' }, at);
+  }
+  const pop = (tl, el, at) => tl.fromTo(el, { opacity: 0, scale: .9, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)', immediateRender: false }, at);
+  const unpop = (tl, el, at) => tl.to(el, { opacity: 0, scale: .95, duration: .2, ease: 'power2.in' }, at);
+  const toast = (cls, text) => {
+    const w = text.length * 4.3 + 32, x = 440 - w;
+    return `<g class="${cls}" opacity="0"><rect x="${x}" y="14" width="${w}" height="24" rx="8" fill="${C.panel}" stroke="${C.good}"/>
+      <circle cx="${x + 13}" cy="26" r="6.5" fill="${C.good}"/><path d="M${x + 10} 26 l2.2 2.2 l4 -4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${B(x + 25, 28.8, text, 7.2, C.ink, 'font-weight="600"')}</g>`;
+  };
+  const showToast = (tl, el, at, dur) => tl.fromTo(el, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .3, ease: 'power3.out', immediateRender: false }, at)
+    .to(el, { opacity: 0, y: -6, duration: .25, ease: 'power2.in' }, at + dur);
+  function statCard(x, y, w, icon, val, label, cls) {
+    const cx = x + 20, cy = y + 20, col = { wallet: IND, check: C.good, chart: C.gold }[icon];
+    const glyph = {
+      wallet: `<rect x="${cx - 6}" y="${cy - 4.5}" width="12" height="9" rx="2" fill="none" stroke="${col}" stroke-width="1.5"/><circle cx="${cx + 3}" cy="${cy}" r="1.3" fill="${col}"/>`,
+      check: `<path d="M${cx - 5} ${cy} l3.5 3.5 l6.5 -7" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+      chart: `<polyline points="${cx - 6},${cy + 4} ${cx - 2},${cy} ${cx + 1},${cy + 2} ${cx + 6},${cy - 4}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
+    }[icon];
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="40" rx="10" fill="${C.panel}" stroke="${C.line}"/>
+      <rect x="${x + 8}" y="${y + 8}" width="24" height="24" rx="7" fill="${col}" fill-opacity=".15"/>${glyph}
+      <text class="${cls} t-body" x="${x + 40}" y="${y + 21}" font-size="11.5" font-weight="800" fill="${C.ink}">${val}</text>${B(x + 40, y + 32, label, 6.6, C.dim)}</g>`;
+  }
+  function appShell(title, active) { // the dashboard chrome: icon sidebar + top bar
+    const nav = [0, 1].map(i => {
+      const y = 62 + i * 36, on = i === active, col = on ? IND : C.steel;
+      return (on ? `<rect x="18" y="${y}" width="28" height="28" rx="8" fill="${IND}" fill-opacity=".15"/>` : '') + (i === 0
+        ? [0, 1, 2, 3].map(k => `<rect x="${25 + (k % 2) * 8}" y="${y + 7 + Math.floor(k / 2) * 8}" width="6" height="6" rx="1.5" fill="${col}"/>`).join('')
+        : `<rect x="24" y="${y + 8}" width="16" height="12" rx="3" fill="none" stroke="${col}" stroke-width="1.6"/><circle cx="36" cy="${y + 14}" r="1.6" fill="${col}"/>`);
+    }).join('');
+    return `<defs><linearGradient id="pdLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="${IND2}"/></linearGradient></defs>
+      <rect x="10" y="10" width="440" height="320" rx="12" fill="${C.bg}" stroke="${C.line}"/>
+      <path d="M22 10.5 H54 V329.5 H22 A11.5 11.5 0 0 1 10.5 318 V22 A11.5 11.5 0 0 1 22 10.5Z" fill="${C.panel}"/><line x1="54" y1="10" x2="54" y2="330" stroke="${C.line}"/>
+      <rect x="18" y="18" width="28" height="28" rx="8" fill="url(#pdLogo)"/><text x="32" y="36.5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">₮</text>
+      ${nav}${B(66, 32, title, 10.5, C.ink, 'font-weight="800"')}
+      <circle cx="430" cy="27" r="10" fill="${IND}" fill-opacity=".16"/>${B(430, 30.5, 'P', 9, IND, 'text-anchor="middle" font-weight="800"')}
+      <line x1="54" y1="44" x2="450" y2="44" stroke="${C.line}"/>`;
+  }
+
   const SCENES = {
     /* Real users search a keyword and your site climbs to #1 */
     serp(svg) {
@@ -509,6 +562,356 @@
       countTo(tl, q(svg, '.bal'), 14.25, 15.15, 1, 2.7, v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
       tl.to(q(svg, '.pb'), { scaleX: 1, duration: 2.7, ease: 'none' }, 1).to({}, { duration: 1.4 });
       return tl;
+    },
+    /* ---------- Partner hero (partner/index.html) ----------
+       These three scenes replay the real partner product: the Partner Dashboard
+       (partner/dashboard.html) and the diamond collector that runs on the target
+       site (seotize-engine.js). Copy and numbers mirror what partners actually see. */
+
+    /* Earn: pick a task on the dashboard, follow the instructions, come back paid */
+    pearn(svg) {
+      const cards = [
+        ['plant-haven.shop', 'High Priority', ['indoor plant care', 'pothos'], .15, 1],
+        ['runfast.store', 'Medium', ['running shoes', 'trail'], .12, 1],
+        ['veggie.kitchen', 'Standard', ['vegan recipes'], .10, 0],
+        ['deskcraft.io', 'High Priority', ['office desk', 'ergonomic'], .15, 1]];
+      const pos = [[64, 104], [254, 104], [64, 214], [254, 214]];
+      const prCol = { 'High Priority': C.good, Medium: C.gold, Standard: C.steel };
+      const card = ([url, pr, kws, rew, active], i) => {
+        const [x, y] = pos[i], bw = pr.length * 3.7 + 12;
+        let px = x + 10;
+        const pills = kws.map(k => { const w = k.length * 4 + 12, s = `<rect x="${px}" y="${y + 27}" width="${w}" height="14" rx="7" fill="${C.bg}" stroke="${C.line}"/>${B(px + w / 2, y + 36.5, k, 6.4, C.dim, 'text-anchor="middle"')}`; px += w + 4; return s; }).join('');
+        const idle = (cls, m) => `<g class="${cls}"${cls === 'cd' ? ' opacity="0"' : ''}>${B(x + 172, y + 72, 'Available in ' + m + 'm', 7, C.dim, 'text-anchor="end" font-weight="700"')}${B(x + 172, y + 83, '45 min cooldown', 6, C.steel, 'text-anchor="end"')}</g>`;
+        return `<g class="tcard"${active ? '' : ' opacity=".55"'}><rect class="tcb" x="${x}" y="${y}" width="182" height="100" rx="10" fill="${C.panel}" stroke="${C.line}"/>
+          ${B(x + 10, y + 18, url, 8.5, C.ink, 'font-weight="700"')}
+          <rect x="${x + 172 - bw}" y="${y + 8}" width="${bw}" height="14" rx="7" fill="${prCol[pr]}" fill-opacity=".14"/>${B(x + 172 - bw / 2, y + 17.5, pr, 6, prCol[pr], 'text-anchor="middle" font-weight="700"')}
+          ${pills}<line x1="${x + 10}" y1="${y + 52}" x2="${x + 172}" y2="${y + 52}" stroke="${C.line}"/>
+          ${B(x + 10, y + 68, 'Reward', 6.4, C.steel)}${B(x + 10, y + 85, '$' + rew.toFixed(2), 12, C.good, 'font-weight="800"')}
+          ${active ? `<g class="sbtn"><rect x="${x + 108}" y="${y + 64}" width="64" height="21" rx="6" fill="${IND}"/>${B(x + 140, y + 77.5, 'Start Task ›', 7, '#fff', 'text-anchor="middle" font-weight="700"')}</g>` : idle('', 42)}
+          ${i === 0 ? idle('cd', 45) : ''}</g>`;
+      };
+      const steps = ['Open Google.com on this same device', 'Search Google for', 'Click plant-haven.shop in the results',
+        'Wait for the popup with instructions', 'Collect every diamond on the page', 'Get redirected back here, paid'];
+      svg.innerHTML = appShell('Partner Dashboard', 0) +
+        `<g class="stats">${statCard(64, 56, 182, 'wallet', '$14.40', 'Current Credit', 'credit')}${statCard(254, 56, 182, 'check', '12', 'Tasks Available', 'avail')}</g>` +
+        B(236, 79, '+$0.15', 9, C.good, 'class="t-body plus" font-weight="800" opacity="0"') +
+        `<g class="grid">${cards.map(card).join('')}</g>` +
+        `<g class="vB" opacity="0"><rect x="64" y="104" width="372" height="212" rx="10" fill="${C.panel}" stroke="${C.line}"/>
+          <circle cx="78" cy="119" r="6" fill="none" stroke="${IND}" stroke-width="1.4"/>${B(78, 122, 'i', 7.5, IND, 'text-anchor="middle" font-weight="800"')}
+          ${B(90, 122.5, 'How to Complete Your Task', 9, C.ink, 'font-weight="700"')}
+          <rect x="372" y="111" width="54" height="17" rx="8.5" fill="${C.bad}" fill-opacity=".12"/>${B(399, 122.5, 'Cancel', 7, C.bad, 'text-anchor="middle" font-weight="600"')}
+          <line x1="64" y1="134" x2="436" y2="134" stroke="${C.line}"/>
+          ${B(76, 151, 'Your Instructions:', 7.5, C.dim, 'font-weight="700"')}
+          <circle class="live" cx="318" cy="148.5" r="2.6" fill="${C.gold}"/>${B(325, 151, 'waiting for completion…', 6.4, C.steel)}
+          ${steps.map((s, i) => { const y = 172 + i * 24; return `<g class="stp"><circle cx="84" cy="${y - 3}" r="8" fill="${C.bg}" stroke="${C.line2}"/>${B(84, y - .5, i + 1, 7, C.dim, 'text-anchor="middle" font-weight="700"')}
+            <g class="sf"><circle cx="84" cy="${y - 3}" r="8" fill="${IND}"/><path d="M80.5 ${y - 3} l2.4 2.4 l4.4 -4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+            ${B(100, y, s, 7.6, C.ink)}
+            ${i === 1 ? `<rect x="174" y="${y - 11}" width="92" height="15" rx="4" fill="${IND}" fill-opacity=".1" stroke="${IND}" stroke-dasharray="3 2"/><text x="220" y="${y - .5}" text-anchor="middle" font-size="7" font-weight="700" fill="${IND}">indoor plant care</text>` : ''}
+            ${i === 4 ? `<g transform="translate(240 ${y - 3}) scale(.55)">${gemShape()}</g>` : ''}</g>`; }).join('')}</g>` +
+        toast('tA', 'Task accepted! Please complete it.') + toast('tB', 'Reward added · +$0.15 USDT') +
+        CURSOR(330, 300) + RIPPLE(IND);
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 });
+      const credit = q(svg, '.credit'), avail = q(svg, '.avail'), c0 = qa(svg, '.tcard')[0];
+      tl.set(credit, { textContent: '$14.40' }).set(avail, { textContent: '12' }).set(q(svg, '.cursor'), { opacity: 1 })
+        .set(qa(svg, '.sf'), { scale: 0, transformOrigin: '50% 50%' })
+        .set(q(svg, '.grid'), { opacity: 1, x: 0 }).set([q(svg, '.vB'), q(svg, '.tA'), q(svg, '.tB'), q(svg, '.plus'), q(c0, '.cd')], { opacity: 0 })
+        .set(q(c0, '.sbtn'), { opacity: 1 }).set(c0, { opacity: 1 }).set(q(c0, '.tcb'), { attr: { stroke: C.line } });
+      tl.from(qa(svg, '.stats > g'), { opacity: 0, y: 8, stagger: .08, duration: .4, ease: 'power3.out' }, 0)
+        .from(qa(svg, '.tcard'), { opacity: 0, y: 14, stagger: .08, duration: .45, ease: 'power3.out' }, .1);
+      // choose the first task
+      tl.to(q(c0, '.tcb'), { attr: { stroke: IND }, duration: .2 }, 1.1);
+      clickAt(tl, svg, 205, 178, 1.65, .55);
+      tl.to(q(c0, '.sbtn'), { scale: .92, transformOrigin: '50% 50%', duration: .1, yoyo: true, repeat: 1 }, 1.65);
+      showToast(tl, q(svg, '.tA'), 1.75, 1.3);
+      tl.to(q(svg, '.grid'), { opacity: 0, x: -18, duration: .3, ease: 'power2.in' }, 1.95)
+        .fromTo(q(svg, '.vB'), { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: .45, ease: 'power3.out', immediateRender: false }, 2.2)
+        .to(q(svg, '.cursor'), { opacity: 0, duration: .3 }, 2.2)
+        .to(q(svg, '.live'), { opacity: .2, duration: .3, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 2.3);
+      // the partner works through the steps
+      qa(svg, '.sf').forEach((el, i) => tl.to(el, { scale: 1, duration: .3, ease: 'back.out(2.5)' }, 2.6 + i * .38));
+      // redirected back: reward lands, task goes on cooldown
+      tl.to(q(svg, '.vB'), { opacity: 0, x: -18, duration: .3, ease: 'power2.in' }, 5.05)
+        .set(q(c0, '.sbtn'), { opacity: 0 }, 5.3).set(q(c0, '.cd'), { opacity: 1 }, 5.3)
+        .set(c0, { opacity: .55 }, 5.3).set(q(c0, '.tcb'), { attr: { stroke: C.line } }, 5.3)
+        .fromTo(q(svg, '.grid'), { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: .45, ease: 'power3.out', immediateRender: false }, 5.3)
+        .fromTo(q(svg, '.plus'), { opacity: 0, y: 6 }, { opacity: 1, y: -4, duration: .45, ease: 'power2.out', immediateRender: false }, 5.6)
+        .to(q(svg, '.plus'), { opacity: 0, duration: .3 }, 6.6)
+        .fromTo(credit, { scale: 1.15, transformOrigin: '0% 50%' }, { scale: 1, duration: .5, ease: 'back.out(3)', immediateRender: false }, 5.6)
+        .set(avail, { textContent: '11' }, 5.6);
+      countTo(tl, credit, 14.40, 14.55, 5.6, .6, v => '$' + v.toFixed(2));
+      showToast(tl, q(svg, '.tB'), 5.7, 1.5);
+      tl.to({}, { duration: .8 });
+      return tl;
+    },
+
+    /* The work: search, open the target site, collect every diamond the SEOTIZE popup asks for */
+    pwork(svg) {
+      const results = [['greenthumb.blog', '10 Easy Houseplants for Beginners'], ['plant-haven.shop', 'Indoor Plant Care: The Complete Guide'], ['leafy.forum', 'Plant care tips &amp; tricks thread']];
+      const D = [[330, 214], [108, 420], [356, 604]]; // diamond positions in page coordinates
+      const ln = (x, y, w, o = 1) => `<rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="${C.line2}" opacity="${o}"/>`;
+      const leaf = (x, y, r, s) => `<ellipse cx="${x}" cy="${y}" rx="${7 * s}" ry="${15 * s}" transform="rotate(${r} ${x} ${y})" fill="${C.good}" opacity=".8"/>`;
+      const modal = (cls, x, y, w, h, inner) => `<g class="${cls}" opacity="0"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${C.panel}" stroke="${C.line}"/>${inner}</g>`;
+      const timer = (cls, x, y, w) => `<rect class="${cls}" x="${x + 10}" y="${y}" width="${w - 20}" height="3" rx="1.5" fill="${IND}"/>`;
+      const feat = (y, ico, s) => `<g class="ft"><rect x="141" y="${y}" width="178" height="22" rx="7" fill="${C.bg}"/><circle cx="154" cy="${y + 11}" r="7.5" fill="${IND}" fill-opacity=".14"/>${ico(154, y + 11)}${B(167, y + 14.5, s, 6.8, C.ink)}</g>`;
+      const icoTarget = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${IND}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="1.6" fill="${IND}"/>`;
+      const icoGem = (x, y) => `<g transform="translate(${x} ${y}) scale(.36)">${gemShape()}</g>`;
+      const icoCup = (x, y) => `<path d="M${x - 4} ${y - 4} h8 v3 a4 4 0 0 1 -8 0z M${x - 1} ${y + 2.5} h2 v2 h2 v1.5 h-6 v-1.5 h2z" fill="${C.gold}"/>`;
+      svg.innerHTML = `<defs><clipPath id="pwView"><rect x="11" y="41" width="438" height="288" rx="2"/></clipPath></defs>` +
+        `<rect x="10" y="10" width="440" height="320" rx="12" fill="${C.panel}" stroke="${C.line}"/>` +
+        `<circle cx="26" cy="25" r="3.5" fill="${C.bad}"/><circle cx="37" cy="25" r="3.5" fill="${C.gold}"/><circle cx="48" cy="25" r="3.5" fill="${C.good}"/>` +
+        `<rect x="70" y="16" width="310" height="18" rx="9" fill="${C.bg}" stroke="${C.line}"/>` +
+        `<rect x="81" y="24.5" width="6" height="5" rx="1" fill="${C.steel}"/><path d="M82.3 24.5 v-1.5 a1.7 1.7 0 0 1 3.4 0 v1.5" fill="none" stroke="${C.steel}" stroke-width="1"/>` +
+        `<text class="url" x="93" y="28.5" font-size="7.5" fill="${C.steel}">search.engine/?q=</text>` +
+        `<line x1="10" y1="40" x2="450" y2="40" stroke="${C.line}"/>` +
+        `<g clip-path="url(#pwView)"><rect x="11" y="41" width="438" height="288" fill="${C.bg}"/>
+          <g class="g">
+            <text x="230" y="90" text-anchor="middle" font-size="22" font-weight="700" fill="${C.a1}" class="t-display">Search</text>
+            <rect x="100" y="102" width="260" height="28" rx="14" fill="${C.panel}" stroke="${C.line2}"/>
+            <circle cx="117" cy="115" r="4.5" fill="none" stroke="${C.dim}" stroke-width="1.4"/><line x1="120.5" y1="118.5" x2="124" y2="122" stroke="${C.dim}" stroke-width="1.4"/>
+            <text class="kw" x="132" y="119.5" font-size="9.5" fill="${C.ink}"></text><rect class="caret" x="132" y="109" width="1.4" height="13" fill="${C.a1}"/>
+            ${results.map(([u, t], i) => { const y = 144 + i * 56, tg = i === 1; return `<g class="res"><rect class="rr" x="100" y="${y}" width="260" height="48" rx="8" fill="${tg ? IND : C.panel}" fill-opacity="${tg ? .07 : 1}" stroke="${tg ? IND : C.line}"/>
+              <circle cx="116" cy="${y + 13}" r="5.5" fill="${[C.good, C.a2, C.gold][i]}" opacity=".85"/>${T(127, y + 16, u, 7, C.steel)}
+              ${B(110, y + 31, t, 8.5, C.a1, 'font-weight="700"')}${ln(110, y + 37, 150 + i * 30, .7)}</g>`; }).join('')}
+          </g>
+          <g class="site" opacity="0"><g class="sc">
+            <rect x="11" y="41" width="438" height="26" fill="${C.panel}"/>${leaf(30, 54, 30, .5)}
+            <text x="40" y="58" font-size="9.5" font-weight="700" fill="${C.good}" class="t-display">plant haven</text>
+            ${['Shop', 'Care', 'Blog'].map((n, i) => B(330 + i * 36, 57.5, n, 7, C.dim)).join('')}
+            <rect x="26" y="76" width="408" height="104" rx="12" fill="${C.good}" fill-opacity=".13"/>
+            <text x="44" y="112" font-size="17" font-weight="700" fill="${C.ink}" class="t-display">Indoor Plant</text>
+            <text x="44" y="132" font-size="17" font-weight="700" fill="${C.ink}" class="t-display">Care Guide</text>
+            ${ln(44, 143, 170)}${ln(44, 152, 130)}
+            <rect x="44" y="160" width="66" height="13" rx="6.5" fill="${C.good}"/>${B(77, 169, 'SHOP PLANTS', 5.6, '#fff', 'text-anchor="middle" font-weight="700"')}
+            ${leaf(360, 124, -28, 1.3)}${leaf(384, 118, 22, 1.2)}${leaf(372, 110, 0, 1.5)}<path d="M350 140 h44 l-5 32 h-34z" fill="${C.gold}"/>
+            ${[0, 1, 2, 3, 4, 5].map(i => ln(26, 196 + i * 11, 400 - (i % 3) * 70)).join('')}
+            ${[0, 1, 2].map(i => `<rect x="${26 + i * 140}" y="266" width="128" height="84" rx="10" fill="${[C.good, C.a2, C.gold][i]}" fill-opacity=".15"/>${leaf(90 + i * 140, 300, [-15, 10, 0][i], 1.1)}${ln(36 + i * 140, 334, 80)}`).join('')}
+            <rect x="26" y="370" width="150" height="9" rx="4.5" fill="${C.ink}" opacity=".75"/>
+            ${[0, 1, 2, 3].map(i => ln(26, 390 + i * 11, 400 - (i % 2) * 90)).join('')}
+            ${[0, 1, 2, 3].map(i => `<rect x="${26 + i * 104}" y="446" width="96" height="96" rx="10" fill="${C.panel}" stroke="${C.line}"/><circle cx="${74 + i * 104}" cy="480" r="20" fill="${C.good}" fill-opacity=".15"/>${leaf(74 + i * 104, 478, [0, 20, -20, 8][i], .8)}${ln(36 + i * 104, 512, 60)}<rect x="${36 + i * 104}" y="524" width="30" height="8" rx="4" fill="${C.good}" opacity=".7"/>`).join('')}
+            ${[0, 1, 2, 3, 4].map(i => ln(26, 562 + i * 11, 400 - (i % 3) * 60)).join('')}
+            <rect x="11" y="640" width="438" height="120" fill="${C.line}" opacity=".5"/>
+            ${D.map(([x, y]) => `<g transform="translate(${x} ${y})"><g class="dia"><circle class="halo" r="22" fill="${C.a2}" opacity=".22"/>${gemShape(1.45)}</g>
+              ${[0, 1, 2, 3, 4, 5, 6, 7].map(() => `<circle class="spk" r="2.2" fill="${C.gold}" opacity="0"/>`).join('')}</g>`).join('')}
+          </g></g>
+          <g class="arrow" opacity="0" transform="translate(230 296)"><g class="bob"><path d="M-6 -17 H6 V-5 H13 L0 11 L-13 -5 H-6 Z" fill="${C.gold}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></g></g>
+          <rect class="bd" x="11" y="41" width="438" height="288" fill="#020617" opacity="0"/>
+          ${modal('mW', 125, 58, 210, 258, `<g transform="translate(230 90) scale(1.3)">${gemShape()}</g>
+            ${B(230, 130, 'Welcome Partner!', 12.5, C.ink, 'text-anchor="middle" font-weight="800"')}${B(230, 145, 'Collect diamonds to earn your reward', 7.2, C.dim, 'text-anchor="middle"')}
+            ${feat(160, icoTarget, 'Follow the arrow to find diamonds')}${feat(187, icoGem, 'Click each diamond to collect it')}${feat(214, icoCup, 'Collect all 3 to complete')}
+            ${B(230, 258, 'Starting soon...', 7, C.steel, 'text-anchor="middle"')}${timer('wt', 125, 304, 210)}`)}
+          ${modal('mC', 135, 78, 190, 200, `<circle cx="230" cy="110" r="17" fill="${IND}" fill-opacity=".14"/>
+            <g transform="translate(220.4 100.4) scale(.8)"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="none" stroke="${IND}" stroke-width="2"/><polyline points="8.5 12 11 14.5 15.5 10" fill="none" stroke="${IND}" stroke-width="2"/></g>
+            ${B(230, 147, 'Quick security check', 11, C.ink, 'text-anchor="middle" font-weight="800"')}${B(230, 161, 'Confirm you’re human to collect this diamond', 6.5, C.dim, 'text-anchor="middle"')}
+            <rect x="151" y="176" width="158" height="42" rx="6" fill="${C.bg}" stroke="${C.line}"/>
+            <rect class="cb" x="163" y="189" width="16" height="16" rx="3" fill="${C.panel}" stroke="${C.line2}" stroke-width="1.4"/>
+            <circle class="spin" cx="171" cy="197" r="6" fill="none" stroke="${IND}" stroke-width="2" stroke-dasharray="22 16" opacity="0"/>
+            <g class="ok"><circle cx="171" cy="197" r="8.5" fill="${C.good}"/><path d="M167 197 l2.6 2.6 l4.6 -5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+            ${B(187, 200.5, 'Verify you are human', 7.5, C.ink, 'class="t-body ct"')}${B(301, 213, 'secured', 5.2, C.steel, 'text-anchor="end"')}`)}
+          ${modal('mV', 135, 78, 190, 200, `<circle class="vc" cx="230" cy="136" r="24" fill="${C.good}" fill-opacity=".15"/><circle cx="230" cy="136" r="17" fill="${C.good}"/>
+            <path class="vk" d="M222 136 l5.5 5.5 l9.5 -10.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30" stroke-dashoffset="30"/>
+            ${B(230, 186, 'Verified', 13, C.ink, 'text-anchor="middle" font-weight="800"')}${B(230, 201, 'Task completed successfully', 7.2, C.dim, 'text-anchor="middle"')}`)}
+          ${modal('mP', 135, 78, 190, 200, `<g transform="translate(230 106) scale(1.1)">${gemShape()}</g>
+            ${B(230, 140, 'Diamond Collected!', 11.5, C.ink, 'text-anchor="middle" font-weight="800"')}
+            <text class="pn" x="230" y="173" text-anchor="middle" font-size="20" font-weight="700" fill="${IND}">1 / 3</text>
+            ${T(230, 186, 'COMPLETE', 6.5, C.steel, 'text-anchor="middle" letter-spacing="1.5"')}
+            <rect x="165" y="196" width="130" height="6" rx="3" fill="${C.line}"/><rect class="pf" x="165" y="196" width="130" height="6" rx="3" fill="${IND}"/>
+            ${B(230, 221, '2 more to go', 7, C.dim, 'class="t-body pr" text-anchor="middle"')}${timer('pt', 135, 270, 190)}`)}
+          ${modal('mF', 125, 66, 210, 222, `<circle cx="230" cy="106" r="22" fill="${C.gold}" fill-opacity=".16"/>
+            <path d="M219 93 h22 v7 a11 11 0 0 1 -22 0z M227 110 h6 v5 h5 v4 h-16 v-4 h5z" fill="${C.gold}"/><path d="M219 96 h-5 a5 5 0 0 0 5 7 M241 96 h5 a5 5 0 0 1 -5 7" fill="none" stroke="${C.gold}" stroke-width="2"/>
+            ${B(230, 156, 'All Complete!', 14, C.ink, 'text-anchor="middle" font-weight="800"')}${B(230, 172, 'You collected all 3 diamonds', 7.5, C.dim, 'text-anchor="middle"')}
+            <rect x="158" y="188" width="144" height="20" rx="10" fill="${IND}" fill-opacity=".12"/>
+            <circle class="fs" cx="172" cy="198" r="4" fill="none" stroke="${IND}" stroke-width="1.5" stroke-dasharray="14 12"/>${B(236, 200.5, 'Redirecting to dashboard…', 7, IND, 'text-anchor="middle" font-weight="600"')}
+            ${timer('ftm', 125, 280, 210)}`)}
+        </g>` + CURSOR(240, 300) + RIPPLE(IND);
+
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: .8 });
+      const kw = q(svg, '.kw'), url = q(svg, '.url'), arrow = q(svg, '.arrow'), bob = q(svg, '.bob'), bd = q(svg, '.bd');
+      const dia = qa(svg, '.dia'), cur = q(svg, '.cursor');
+      const [mW, mC, mV, mP, mF] = ['.mW', '.mC', '.mV', '.mP', '.mF'].map(s => q(svg, s));
+      tl.set(kw, { textContent: '' }).set(url, { textContent: 'search.engine/?q=' }).set(cur, { opacity: 1 })
+        .set(dia, { scale: 0, opacity: 1, transformOrigin: '50% 50%' }).set(q(svg, '.sc'), { y: 0 })
+        .set(qa(svg, '.res'), { opacity: 0 }).set(q(svg, '.pn'), { textContent: '1 / 3' }).set(q(svg, '.pr'), { textContent: '2 more to go' })
+        .set(q(svg, '.pf'), { scaleX: 0, transformOrigin: '0% 50%' })
+        .set([mW, mC, mV, mP, mF, bd, arrow], { opacity: 0 }).set(q(svg, '.g'), { opacity: 1 }).set(q(svg, '.site'), { opacity: 0 });
+      // 1. search the keyword and open the target from the results
+      tl.to(q(svg, '.caret'), { opacity: 0, repeat: 5, yoyo: true, duration: .2, ease: 'steps(1)' }, 0);
+      typeTo(tl, kw, 'indoor plant care', .15, 1, q(svg, '.caret'));
+      tl.set(url, { textContent: 'search.engine/?q=indoor+plant+care' }, 1.2)
+        .to(qa(svg, '.res'), { opacity: 1, stagger: .08, duration: .3 }, 1.2)
+        .from(qa(svg, '.res'), { x: -10, stagger: .08, duration: .35, ease: 'power2.out', immediateRender: false }, 1.2);
+      clickAt(tl, svg, 200, 231, 1.85, .5);
+      tl.to(qa(svg, '.res .rr')[1], { attr: { 'fill-opacity': .2 }, duration: .12, yoyo: true, repeat: 1 }, 1.85)
+        .set(url, { textContent: 'plant-haven.shop/indoor-plant-care' }, 2.05)
+        .to(q(svg, '.g'), { opacity: 0, duration: .2 }, 2.05)
+        .fromTo(q(svg, '.site'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out', immediateRender: false }, 2.15)
+        .to(cur, { attr: { transform: 'translate(410 300)' }, duration: .4, ease: 'power2.inOut' }, 2.15);
+      // 2. the SEOTIZE popup explains the job
+      tl.to(bd, { opacity: .55, duration: .25 }, 2.5);
+      pop(tl, mW, 2.55);
+      tl.from(qa(mW, '.ft'), { opacity: 0, x: -10, stagger: .1, duration: .3, ease: 'power2.out', immediateRender: false }, 2.75)
+        .fromTo(q(svg, '.wt'), { scaleX: 1, transformOrigin: '0% 50%' }, { scaleX: 0, duration: 1.2, ease: 'none', immediateRender: false }, 2.55);
+      unpop(tl, mW, 3.75);
+      tl.to(bd, { opacity: 0, duration: .2 }, 3.8);
+      // 3. collect the diamonds, one at a time
+      const bobFor = (at, n) => tl.fromTo(bob, { y: 0 }, { y: 6, duration: .22, yoyo: true, repeat: n * 2 - 1, ease: 'sine.inOut', immediateRender: false }, at);
+      const burst = (k, at) => {
+        tl.to(dia[k], { scale: 1.6, opacity: 0, duration: .3, ease: 'power2.in' }, at).to(arrow, { opacity: 0, duration: .15 }, at);
+        qa(dia[k].parentNode, '.spk').forEach((s, i) => {
+          const a = i / 8 * Math.PI * 2;
+          tl.fromTo(s, { attr: { cx: 0, cy: 0 }, opacity: 1 }, { attr: { cx: Math.cos(a) * 28, cy: Math.sin(a) * 28 }, opacity: 0, duration: .5, ease: 'power2.out', immediateRender: false }, at);
+        });
+      };
+      const check = (at, click) => { // Turnstile check; the first one also shows "Verified" 
+        tl.to(bd, { opacity: .55, duration: .2 }, at)
+          .set(q(mC, '.spin'), { opacity: 0, rotation: 0, svgOrigin: '171 197' }, at).set(q(mC, '.ok'), { scale: 0, transformOrigin: '50% 50%' }, at)
+          .set(q(mC, '.ct'), { textContent: 'Verify you are human', attr: { fill: C.ink } }, at);
+        pop(tl, mC, at);
+        let t = at + .3;
+        if (click) { clickAt(tl, svg, 171, 197, at + .7, .4); t = at + .72; tl.to(cur, { attr: { transform: 'translate(410 300)' }, duration: .35 }, at + .95); }
+        const sp = click ? .45 : .3;
+        tl.set(q(mC, '.spin'), { opacity: 1 }, t).to(q(mC, '.spin'), { rotation: 540, duration: sp, ease: 'none' }, t)
+          .set(q(mC, '.spin'), { opacity: 0 }, t + sp).to(q(mC, '.ok'), { scale: 1, duration: .3, ease: 'back.out(3)' }, t + sp)
+          .set(q(mC, '.ct'), { textContent: 'Success!', attr: { fill: C.good } }, t + sp);
+        t += sp;
+        unpop(tl, mC, t + .3);
+        if (!click) return t + .4;
+        pop(tl, mV, t + .4);
+        tl.fromTo(q(mV, '.vk'), { attr: { 'stroke-dashoffset': 30 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .35, ease: 'power2.out', immediateRender: false }, t + .5)
+          .fromTo(q(mV, '.vc'), { scale: .6, transformOrigin: '50% 50%' }, { scale: 1.15, duration: .5, ease: 'power2.out', immediateRender: false }, t + .5);
+        unpop(tl, mV, t + .95);
+        return t + 1.05;
+      };
+      const progress = (n, at) => {
+        tl.set(q(svg, '.pn'), { textContent: n + ' / 3' }, at).set(q(svg, '.pr'), { textContent: (3 - n) + ' more to go' }, at);
+        pop(tl, mP, at);
+        tl.to(q(svg, '.pf'), { scaleX: n / 3, duration: .45, ease: 'power3.out' }, at + .2)
+          .fromTo(q(svg, '.pt'), { scaleX: 1, transformOrigin: '0% 50%' }, { scaleX: 0, duration: .8, ease: 'none', immediateRender: false }, at);
+        unpop(tl, mP, at + .8);
+        tl.to(bd, { opacity: 0, duration: .2 }, at + .85);
+        return at + 1;
+      };
+      // diamond 1: visible right away
+      let t = 3.95;
+      tl.to(dia[0], { scale: 1, duration: .45, ease: 'back.out(2.2)' }, t)
+        .set(arrow, { attr: { transform: `translate(${D[0][0]} ${D[0][1] - 34})` } }, t).to(arrow, { opacity: 1, duration: .2 }, t + .1);
+      bobFor(t + .1, 2);
+      clickAt(tl, svg, D[0][0], D[0][1], t + .95, .5);
+      burst(0, t + .95);
+      t = progress(1, check(t + 1.2, true));
+      // diamonds 2 and 3: below the fold, the arrow points down until the page is scrolled
+      [[1, -220], [2, -404]].forEach(([k, sy]) => {
+        tl.set(dia[k], { scale: 1 }, t).set(arrow, { attr: { transform: 'translate(230 300)' } }, t).to(arrow, { opacity: 1, duration: .2 }, t);
+        bobFor(t, 1);
+        tl.to(q(svg, '.sc'), { y: sy, duration: .55, ease: 'power2.inOut' }, t + .35)
+          .to(arrow, { attr: { transform: `translate(${D[k][0]} ${D[k][1] + sy - 34})` }, duration: .55, ease: 'power2.inOut' }, t + .35);
+        clickAt(tl, svg, D[k][0], D[k][1] + sy, t + 1.1, .45);
+        burst(k, t + 1.1);
+        t = check(t + 1.25, false);
+        if (k === 1) t = progress(2, t);
+      });
+      // all done: back to the dashboard
+      pop(tl, mF, t);
+      tl.fromTo(q(svg, '.fs'), { rotation: 0, svgOrigin: '172 198' }, { rotation: 720, duration: 1.4, ease: 'none', immediateRender: false }, t)
+        .fromTo(q(svg, '.ftm'), { scaleX: 1, transformOrigin: '0% 50%' }, { scaleX: 0, duration: 1.4, ease: 'none', immediateRender: false }, t)
+        .to({}, { duration: 1.6 }, t);
+      return tl;
+    },
+
+    /* Payouts: the real Withdraw Funds flow, with the $10 minimum enforced */
+    ppayout(svg) {
+      const hist = [['$11.25', 'Oct 24', '0x8f2c…3a2c', 'Completed'], ['$8.40', 'Oct 17', '0x8f2c…3a2c', 'Completed'], ['$12.60', 'Oct 10', '0x8f2c…3a2c', 'Completed'], ['$10.05', 'Oct 3', '0x8f2c…3a2c', 'Completed']];
+      const row = (y, [amt, date, addr, st], cls = '') => `<g class="${cls}"><rect x="64" y="${y}" width="372" height="34" rx="8" fill="${C.panel}" stroke="${C.line}"/>
+        ${B(76, y + 15, amt, 9, C.ink, 'font-weight="800"')}
+        <g class="bdg"><rect x="${76 + amt.length * 6}" y="${y + 6}" width="48" height="13" rx="6.5" fill="${st === 'Pending' ? C.gold : C.good}" fill-opacity=".15"/>${B(100 + amt.length * 6, y + 15, st, 6.2, st === 'Pending' ? C.gold : C.good, 'text-anchor="middle" font-weight="700"')}</g>
+        ${T(76, y + 27, date + ' · ' + addr, 6.3, C.steel)}
+        ${st === 'Pending' ? `<g class="pend"><rect x="340" y="${y + 9}" width="86" height="16" rx="5" fill="${C.line}" opacity=".6"/>${B(383, y + 19.5, 'Transaction Pending', 6.2, C.dim, 'text-anchor="middle"')}</g>` : ''}
+        <g class="vt"${st === 'Pending' ? ' opacity="0"' : ''}><rect x="340" y="${y + 9}" width="86" height="16" rx="5" fill="${IND}" fill-opacity=".1"/>${B(383, y + 19.5, 'View Transaction ↗', 6.2, IND, 'text-anchor="middle" font-weight="600"')}</g></g>`;
+      const qb = ['25%', '50%', '75%', 'Max'];
+      svg.innerHTML = appShell('Balance &amp; Withdrawals', 1) +
+        `<g class="wbtn"><rect x="374" y="54" width="62" height="20" rx="6" fill="${IND}"/><path d="M382 60 l8 4 -8 4 1.4 -4z" fill="#fff"/>${B(412, 67.5, 'Withdraw', 7, '#fff', 'text-anchor="middle" font-weight="700"')}</g>` +
+        B(64, 68, 'USDT · BEP20 payouts', 7.5, C.dim) +
+        `<g class="stats">${statCard(64, 82, 118, 'wallet', '$15.15', 'Available', 'av')}${statCard(191, 82, 118, 'chart', '$86.40', 'Total Earned', 'te')}${statCard(318, 82, 118, 'check', '612', 'Completed', 'cp')}</g>` +
+        B(64, 142, 'Completed Tasks', 7.5, C.steel) + B(150, 142, 'Withdrawals', 7.5, IND, 'font-weight="700"') + `<rect x="150" y="146" width="44" height="2" rx="1" fill="${IND}"/><line x1="64" y1="148" x2="436" y2="148" stroke="${C.line}"/>` +
+        `<defs><clipPath id="ppList"><rect x="60" y="152" width="380" height="172"/></clipPath></defs>` +
+        `<g clip-path="url(#ppList)"><g class="hist">${hist.map((h, i) => row(156 + i * 40, h)).join('')}</g>
+          ${row(156, ['$15.15', 'Dec 14', '0x8f2c…3a2c', 'Pending'], 'nrow')}</g>` +
+        `<rect class="bd" x="10" y="10" width="440" height="320" rx="12" fill="#020617" opacity="0"/>` +
+        `<g class="wm" opacity="0"><rect x="120" y="20" width="220" height="302" rx="14" fill="${C.panel}" stroke="${C.line}"/>
+          ${B(134, 42, 'Withdraw Funds', 10.5, C.ink, 'font-weight="800"')}${B(326, 42, '×', 12, C.steel, 'text-anchor="end"')}
+          <rect x="134" y="52" width="192" height="48" rx="9" fill="${IND}" fill-opacity=".09"/>
+          ${B(144, 66, 'Available balance', 6.5, C.dim)}<text class="mbal t-body" x="144" y="84" font-size="14" font-weight="800" fill="${C.ink}">$15.15</text>
+          ${B(144, 94.5, 'Paid in USDT on BNB Smart Chain (BEP20)', 5.6, C.steel)}
+          ${B(134, 115, 'Amount', 7, C.ink, 'font-weight="700"')}
+          <g class="af"><rect class="afr" x="134" y="120" width="192" height="22" rx="6" fill="${C.bg}" stroke="${C.line2}" stroke-width="1.2"/>
+            ${B(143, 134.5, '$', 8.5, C.steel)}<text class="amt" x="153" y="134.5" font-size="9" font-weight="700" fill="${C.ink}">0.00</text></g>
+          ${qb.map((l, i) => `<g class="qb"><rect x="${134 + i * 49.3}" y="147" width="44.5" height="15" rx="5" fill="${C.bg}" stroke="${C.line}"/>${B(156.25 + i * 49.3, 157, l, 6.5, C.dim, 'text-anchor="middle" font-weight="600"')}</g>`).join('')}
+          <text class="hint t-body" x="134" y="174" font-size="6.6" fill="${C.steel}">Minimum withdrawal: $10.00</text>
+          ${B(134, 190, 'USDT (BEP20) address', 7, C.ink, 'font-weight="700"')}
+          <rect x="134" y="195" width="192" height="22" rx="6" fill="${C.bg}" stroke="${C.line2}" stroke-width="1.2"/>
+          <text class="addr" x="143" y="209.5" font-size="7.5" fill="${C.ink}"></text>
+          ${B(134, 226, 'Make sure this is a valid BEP20 (BSC) address', 5.8, C.steel)}
+          <rect x="134" y="233" width="192" height="50" rx="8" fill="${C.bg}"/>
+          ${B(144, 246, 'Amount', 6.8, C.dim)}<text class="sa t-body" x="316" y="246" text-anchor="end" font-size="6.8" fill="${C.ink}">$0.00</text>
+          ${B(144, 259, 'Network fee', 6.8, C.dim)}${B(316, 259, '-$1.00', 6.8, C.bad, 'text-anchor="end"')}
+          <line x1="144" y1="265" x2="316" y2="265" stroke="${C.line}"/>
+          ${B(144, 277, 'You receive', 7.4, C.ink, 'font-weight="800"')}<text class="sn t-body" x="316" y="277" text-anchor="end" font-size="7.4" font-weight="800" fill="${C.good}">$0.00</text>
+          <rect x="134" y="290" width="66" height="22" rx="6" fill="${C.line}"/>${B(167, 304, 'Cancel', 7, C.dim, 'text-anchor="middle" font-weight="600"')}
+          <g class="rq"><rect x="206" y="290" width="120" height="22" rx="6" fill="${IND}"/>${B(266, 304, 'Request Withdrawal', 7, '#fff', 'text-anchor="middle" font-weight="700"')}</g></g>` +
+        toast('tW', 'Withdrawal requested · paid in 24–48h') + CURSOR(300, 300) + RIPPLE(IND);
+
+      const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1 });
+      const amt = q(svg, '.amt'), hint = q(svg, '.hint'), afr = q(svg, '.afr'), addr = q(svg, '.addr'), sa = q(svg, '.sa'), sn = q(svg, '.sn');
+      const av = q(svg, '.av'), wm = q(svg, '.wm'), bd = q(svg, '.bd'), nrow = q(svg, '.nrow'), cur = q(svg, '.cursor');
+      const money = v => '$' + v.toFixed(2);
+      tl.set(amt, { textContent: '0.00', attr: { fill: C.steel } }).set(hint, { textContent: 'Minimum withdrawal: $10.00', attr: { fill: C.steel } })
+        .set(afr, { attr: { stroke: C.line2 } }).set(addr, { textContent: '' }).set(sa, { textContent: '$0.00' }).set(sn, { textContent: '$0.00' })
+        .set(av, { textContent: '$15.15' }).set(nrow, { opacity: 0 }).set(q(svg, '.af'), { x: 0 })
+        .set(q(nrow, '.bdg rect'), { attr: { fill: C.gold } }).set(q(nrow, '.bdg text'), { textContent: 'Pending', attr: { fill: C.gold } }).set(cur, { opacity: 1 }).set(q(svg, '.hist'), { y: 0 })
+        .set([wm, bd, q(svg, '.tW')], { opacity: 0 }).set(q(nrow, '.bdg'), { opacity: 1 }).set(q(nrow, '.pend'), { opacity: 1 }).set(q(nrow, '.vt'), { opacity: 0 });
+      tl.from(qa(svg, '.stats > g'), { opacity: 0, y: 8, stagger: .08, duration: .4, ease: 'power3.out' }, 0)
+        .from(qa(svg, '.hist > g'), { opacity: 0, x: -10, stagger: .07, duration: .35, ease: 'power2.out' }, .2);
+      // open Withdraw Funds
+      clickAt(tl, svg, 405, 64, 1.2, .55);
+      tl.to(q(svg, '.wbtn'), { scale: .93, transformOrigin: '50% 50%', duration: .1, yoyo: true, repeat: 1 }, 1.2)
+        .to(bd, { opacity: .5, duration: .25 }, 1.3);
+      pop(tl, wm, 1.35);
+      // try $5: below the minimum
+      clickAt(tl, svg, 230, 131, 2.15, .45);
+      tl.set(afr, { attr: { stroke: IND } }, 2.15).set(amt, { attr: { fill: C.ink } }, 2.2);
+      typeTo(tl, amt, '5.00', 2.2, .35);
+      tl.set(sa, { textContent: '$5.00' }, 2.6).set(sn, { textContent: '$4.00' }, 2.6);
+      clickAt(tl, svg, 266, 301, 3.2, .5);
+      tl.to(q(svg, '.rq'), { scale: .95, transformOrigin: '50% 50%', duration: .1, yoyo: true, repeat: 1 }, 3.2)
+        .set(afr, { attr: { stroke: C.bad } }, 3.25)
+        .set(hint, { textContent: '✕ Minimum withdrawal is $10.', attr: { fill: C.bad } }, 3.25)
+        .to(q(svg, '.af'), { keyframes: [{ x: -5, duration: .07 }, { x: 5, duration: .08 }, { x: -4, duration: .08 }, { x: 4, duration: .08 }, { x: 0, duration: .08 }] }, 3.25);
+      // Max: the full balance clears the $10 minimum
+      clickAt(tl, svg, 304, 154, 4.05, .5);
+      tl.to(qa(svg, '.qb')[3], { scale: .9, transformOrigin: '50% 50%', duration: .1, yoyo: true, repeat: 1 }, 4.05)
+        .set(afr, { attr: { stroke: IND } }, 4.1).set(amt, { textContent: '15.15' }, 4.1)
+        .set(hint, { textContent: '✓ Above the $10 minimum', attr: { fill: C.good } }, 4.1);
+      countTo(tl, sa, 5, 15.15, 4.1, .5, money);
+      countTo(tl, sn, 4, 14.15, 4.1, .5, money);
+      // paste the BEP20 address and request
+      clickAt(tl, svg, 230, 206, 4.95, .45);
+      typeTo(tl, addr, '0x8f2c41d9…7be03a2c', 5.0, .6);
+      clickAt(tl, svg, 266, 301, 6.1, .5);
+      tl.to(q(svg, '.rq'), { scale: .95, transformOrigin: '50% 50%', duration: .1, yoyo: true, repeat: 1 }, 6.1);
+      unpop(tl, wm, 6.3);
+      tl.to(bd, { opacity: 0, duration: .25 }, 6.35).to(cur, { opacity: 0, duration: .3 }, 6.4);
+      showToast(tl, q(svg, '.tW'), 6.5, 1.8);
+      countTo(tl, av, 15.15, 0, 6.55, .6, money);
+      tl.to(q(svg, '.hist'), { y: 40, duration: .45, ease: 'power3.inOut' }, 6.6)
+        .fromTo(nrow, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: .4, ease: 'power3.out', immediateRender: false }, 6.85);
+      // the transfer settles on BSC
+      tl.to(q(nrow, '.pend'), { opacity: .4, duration: .35, yoyo: true, repeat: 3 }, 7.3)
+        .to(q(nrow, '.pend'), { opacity: 0, duration: .2 }, 8.7)
+        .to(q(nrow, '.bdg'), { opacity: 0, duration: .15 }, 8.7)
+        .fromTo(q(nrow, '.vt'), { opacity: 0, scale: .9, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2.5)', immediateRender: false }, 8.85);
+      tl.set(q(nrow, '.bdg rect'), { attr: { fill: C.good } }, 8.85).set(q(nrow, '.bdg text'), { textContent: 'Completed', attr: { fill: C.good } }, 8.85)
+        .to(q(nrow, '.bdg'), { opacity: 1, duration: .25 }, 8.85)
+        .to({}, { duration: 1.2 }, 8.85);
+      return tl;
     }
   };
 
@@ -636,6 +1039,7 @@
     if (!root) return;
     const slides = $$('.apple-slide', root), dots = $$('[data-dot]', root), count = $('.slider-count', root);
     const DURATION = 7;
+    const durOf = i => +(slides[i] && slides[i].dataset.duration) || DURATION; // data-duration on a slide overrides
     let cur = 0, prog = null, paused = false;
     slides.forEach(s => { const f = $('[data-scene]', s); if (f) buildScene(f); });
     const tlOf = i => { const f = $('[data-scene]', slides[i]); return f ? sceneTimelines.get(f) : null; };
@@ -679,7 +1083,7 @@
       if (prog) prog.kill();
       const fill = dots[cur] && dots[cur].firstElementChild;
       if (!fill) return;
-      prog = gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none', onComplete: () => go(cur + 1) });
+      prog = gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: durOf(cur), ease: 'none', onComplete: () => go(cur + 1) });
       if (paused || reduce) prog.pause();
     }
     dots.forEach((d, i) => d.addEventListener('click', e => { e.preventDefault(); go(i); }));

@@ -312,7 +312,7 @@
                 err ? reject(err) : resolve(token);
             };
 
-            Swal.fire({
+            fireModal({
                 html: `
                     <div class="seotize-captcha-modal">
                         <div class="seotize-captcha-icon">
@@ -447,6 +447,36 @@
     }
 
     // ============================================
+    // LTR-SAFE MODALS
+    // ============================================
+
+    // Host sites can be RTL (Persian, Arabic, Hebrew...) or LTR. Our copy is English,
+    // so every SEOTIZE modal is pinned to LTR regardless of the page: SweetAlert2 adds
+    // .swal2-rtl when the page is RTL, and inherited direction puts "!" and "..." on
+    // the wrong side of the text.
+    function pinLtr(el) {
+        if (!el) return;
+        el.setAttribute('dir', 'ltr');
+        el.setAttribute('lang', 'en');
+        el.classList.remove('swal2-rtl');
+    }
+
+    function fireModal(options) {
+        const userDidRender = options.didRender;
+        return Swal.fire(Object.assign({}, options, {
+            didRender: (popup) => {
+                pinLtr(Swal.getContainer());
+                pinLtr(popup);
+                if (userDidRender) userDidRender(popup);
+            }
+        }));
+    }
+
+    function plural(count, one, many) {
+        return count === 1 ? one : many;
+    }
+
+    // ============================================
     // COIN MANAGEMENT
     // ============================================
 
@@ -455,6 +485,7 @@
         coin.className = 'seotize-coin';
         coin.setAttribute('data-subtask-id', subtaskId);
         coin.innerHTML = '💎';
+        coin.setAttribute('dir', 'ltr');
 
         Object.assign(coin.style, {
             position: 'absolute',
@@ -566,6 +597,7 @@
         const arrow = document.createElement('div');
         arrow.className = 'seotize-arrow';
         arrow.innerHTML = '👇';
+        arrow.setAttribute('dir', 'ltr');
 
         Object.assign(arrow.style, {
             position: 'fixed',
@@ -702,7 +734,7 @@
             const token = await getTurnstileToken();
             
             // Show verifying status
-            Swal.fire({
+            fireModal({
                 html: `
                     <div class="seotize-status-modal">
                         <div class="seotize-status-spinner"></div>
@@ -727,7 +759,7 @@
                 clickedCoin.remove();
 
                 // Show verified status
-                await Swal.fire({
+                await fireModal({
                     html: `
                         <div class="seotize-status-modal">
                             <div class="seotize-status-check">
@@ -753,7 +785,7 @@
 
                 if (!allTasksComplete) {
                     // Show progress
-                    await Swal.fire({
+                    await fireModal({
                         html: `
                             <div class="seotize-progress-modal">
                                 <div class="seotize-progress-icon">💎</div>
@@ -769,7 +801,7 @@
                                 <div class="seotize-progress-bar-container">
                                     <div class="seotize-progress-bar-fill" style="width: ${(state.completedTasks.length / state.coinElements.length) * 100}%"></div>
                                 </div>
-                                ${remainingTasks > 0 ? `<p class="seotize-progress-remaining">${remainingTasks} more to go</p>` : ''}
+                                ${remainingTasks > 0 ? `<p class="seotize-progress-remaining">${remainingTasks} more ${plural(remainingTasks, 'diamond', 'diamonds')} to go</p>` : ''}
                             </div>
                         `,
                         timer: CONFIG.TIMING.SUCCESS_DURATION,
@@ -791,12 +823,12 @@
                     }, CONFIG.TIMING.NEXT_COIN_DELAY);
                 } else {
                     // All tasks complete
-                    await Swal.fire({
+                    await fireModal({
                         html: `
                             <div class="seotize-completion-modal">
                                 <div class="seotize-completion-icon">🏆</div>
                                 <h2 class="seotize-completion-title">All Complete!</h2>
-                                <p class="seotize-completion-text">You collected all ${state.coinElements.length} diamonds</p>
+                                <p class="seotize-completion-text">${state.coinElements.length === 1 ? 'You collected the diamond' : `You collected all ${state.coinElements.length} diamonds`}</p>
                                 <div class="seotize-completion-redirect">Redirecting to dashboard...</div>
                             </div>
                         `,
@@ -819,7 +851,7 @@
         } catch (error) {
             debugLog(`Error: ${error.message}`, 'error');
             
-            Swal.fire({
+            fireModal({
                 html: `
                     <div class="seotize-error-modal">
                         <div class="seotize-error-icon">
@@ -898,6 +930,31 @@
                 width: 400px !important;
                 overflow: hidden !important;
                 font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+            }
+            /* Direction + font isolation: host pages may be RTL or force their own
+               font on every element (e.g. "* { font-family: Vazir !important }"). */
+            .swal2-container .seotize-modal-popup,
+            .swal2-container .seotize-modal-popup * {
+                direction: ltr !important;
+                unicode-bidi: isolate !important;
+                font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji' !important;
+                letter-spacing: normal !important;
+                text-transform: none !important;
+                word-spacing: normal !important;
+            }
+            .swal2-container .seotize-modal-popup .swal2-timer-progress-bar-container {
+                left: 0 !important;
+                right: 0 !important;
+            }
+            .seotize-coin,
+            .seotize-arrow {
+                direction: ltr !important;
+                unicode-bidi: isolate !important;
+                line-height: 1 !important;
+                font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                right: auto !important;
             }
             .seotize-modal-popup::before {
                 content: "";
@@ -1210,7 +1267,7 @@
                 padding: 16px;
                 border-radius: 14px;
                 margin-bottom: 16px;
-                text-align: left;
+                text-align: left !important;
             }
 
             .seotize-welcome-feature {
@@ -1290,7 +1347,7 @@
 
             if (!data.subtasks_info || data.subtasks_info.length === 0) {
                 debugLog('No tasks available', 'warning');
-                Swal.fire({
+                fireModal({
                     html: `
                         <div class="seotize-welcome-modal">
                             <div class="seotize-welcome-icon">✅</div>
@@ -1313,7 +1370,7 @@
 
             if (state.coins.length === 0) {
                 debugLog('All tasks complete', 'success');
-                Swal.fire({
+                fireModal({
                     html: `
                         <div class="seotize-welcome-modal">
                             <div class="seotize-welcome-icon">✅</div>
@@ -1333,7 +1390,7 @@
             debugLog(`Found ${state.coins.length} incomplete tasks`, 'success');
 
             // Show welcome
-            await Swal.fire({
+            await fireModal({
                 html: `
                     <div class="seotize-welcome-modal">
                         <div class="seotize-welcome-icon">💎</div>
@@ -1350,7 +1407,7 @@
                             </div>
                             <div class="seotize-welcome-feature">
                                 <span class="seotize-welcome-feature-icon">🏆</span>
-                                <span>Collect all ${state.coins.length} to complete</span>
+                                <span>${state.coins.length === 1 ? 'Collect the diamond to complete' : `Collect all ${state.coins.length} to complete`}</span>
                             </div>
                         </div>
                         <p class="seotize-welcome-countdown">Starting soon...</p>
