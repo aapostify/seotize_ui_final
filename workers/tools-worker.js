@@ -11,21 +11,45 @@ const TOOLS = [
     slug: 'ai-background-remover', icon: 'ri-magic-line', tag: 'AI', pill: 'AI-powered',
     name: 'AI Background Remover',
     desc: 'Remove the background from any photo with AI and download a clean transparent PNG.',
-    title: 'AI Background Remover — Free Transparent PNG',
+    title: 'AI Background Remover: Free Transparent PNG',
+    steps: ['Drop in a photo, or paste one from your clipboard. JPG, PNG and WebP files up to 25 MB work.', 'The AI finds the subject and removes everything behind it.', 'Download the cut-out as a PNG with a transparent background.'],
+    about: ['When a transparent background helps', 'Product photos on a plain or transparent background look consistent in shop grids, ads and marketplaces. The same cut-out also works for profile pictures, logos, slides and thumbnails, because you can place it on any colour.', 'A PNG with transparency can be large. If the image is going on a web page, run it through the <a href="/tools/image-optimizer">SEO image optimizer</a> next: WebP and AVIF keep the transparency in a much smaller file.'],
+    faq: [
+      ['Is the background remover free?', 'Yes. There is no sign-up and no watermark.'],
+      ['Which photos work best?', 'Photos where the subject stands out clearly from what is behind it. Hair, glass and motion blur are the hardest parts to cut out.'],
+      ['Do you keep my photos?', 'No. The photo is processed to create the result and is not stored.']
+    ],
     sub: 'Our AI finds the subject in your photo and removes the background in seconds. Download a clean, transparent PNG ready for products, profiles and ads.'
   },
   {
     slug: 'image-optimizer', icon: 'ri-speed-up-line', tag: 'Fast', pill: 'SEO speed boost',
     name: 'Image Optimizer',
-    desc: 'Compress and convert images to WebP, AVIF, JPEG or PNG to make your pages load faster.',
-    title: 'Image Optimizer — Compress & Convert to WebP/AVIF',
+    desc: 'Compress and convert images to WebP, AVIF, JPEG or PNG to make your pages load faster. Free SEO image optimizer, no sign-up.',
+    short: 'Compress and convert images to WebP, AVIF, JPEG or PNG to make your pages load faster.',
+    h1: 'SEO Image Optimizer',
+    title: 'Free SEO Image Optimizer: Compress to WebP & AVIF',
+    steps: ['Drop in an image up to 25 MB: JPG, PNG, WebP, AVIF or GIF.', 'Pick a format and a quality. The estimated new size updates as you change them.', 'Optimize, compare the before and after size, and download the file.'],
+    about: ['Why image size matters for SEO', 'Images are often the heaviest part of a page. When the largest one loads slowly, it delays Largest Contentful Paint, one of the Core Web Vitals that Google measures. Smaller files make that moment arrive sooner, above all on phones.', 'File size is only one part of image SEO. Give each file a descriptive name, write alt text that says what the picture shows, set its width and height so the page does not jump, and lazy-load the images below the first screen. Need a different shape first? Use the <a href="/tools/image-crop">image crop tool</a>.'],
+    faq: [
+      ['Should I use WebP or AVIF?', 'WebP is a safe default that all current browsers show. AVIF is often smaller at the same visual quality but takes longer to encode. Try both and compare the estimated size.'],
+      ['What quality setting should I use?', 'Start at 80. For photos you can often go down to about 60 before you see a difference. Use a higher setting for screenshots and images with text.'],
+      ['Does compressing images improve rankings?', 'It makes pages faster, which helps visitors and Core Web Vitals. Speed is one signal among many, so it works alongside useful content and does not replace it.'],
+      ['Do you keep my images?', 'No. The image is processed to create the result and is not stored.']
+    ],
     sub: 'Shrink image file size without visible quality loss. Convert to WebP or AVIF and help your pages load faster for better SEO.'
   },
   {
     slug: 'image-crop', icon: 'ri-crop-line', tag: 'Free', pill: 'Precise cropping',
     name: 'Image Crop',
     desc: 'Crop images freely or to popular aspect ratios like 1:1, 4:3, 16:9 and 9:16.',
-    title: 'Image Crop — Crop Photos Online',
+    title: 'Crop Image Online Free: 1:1, 4:3, 16:9 & 9:16',
+    steps: ['Drop in an image up to 25 MB: JPG, PNG, WebP or AVIF.', 'Drag the corners freely, or lock the crop to 1:1, 4:3, 16:9 or 9:16.', 'Choose a file format, crop and download.'],
+    about: ['Which aspect ratio to use', 'Use 16:9 for blog covers, video thumbnails and link previews, 1:1 for product grids and profile pictures, 4:3 for general photos, and 9:16 for stories and short videos.', 'Cropping to the shape a page really shows also saves data, since visitors no longer download parts they never see. For the smallest file, follow up with the <a href="/tools/image-optimizer">SEO image optimizer</a>.'],
+    faq: [
+      ['Does cropping reduce quality?', 'Cropping only removes the area outside your selection. The file is saved again afterwards, so choose PNG if you want to avoid any compression.'],
+      ['Can I crop to an exact ratio?', 'Yes. Pick 1:1, 4:3, 16:9 or 9:16 and the selection keeps that shape while you resize it.'],
+      ['Do you keep my images?', 'No. The image is processed to create the result and is not stored.']
+    ],
     sub: 'Drag to select the area you want, pick an aspect ratio, and download the cropped image in seconds.'
   }
 ];
@@ -48,12 +72,12 @@ export default {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return err('Method not allowed', 405);
     if (path === '/tools') return render(url, env, {
-      path, title: 'Free SEO & Image Tools', pill: 'Free tools', icon: 'ri-tools-line', h1: 'Free SEO & Image Tools',
+      path, title: 'Free SEO Tools: Image Optimizer, Background Remover', pill: 'Free tools', icon: 'ri-tools-line', h1: 'Free SEO & Image Tools',
       sub: 'Fast, free tools powered by AI and a global network. No sign-up needed.',
       desc: 'Free online tools by SEOTIZE: AI background remover, image optimizer and image crop.'
     });
     const t = TOOLS.find(x => '/tools/' + x.slug === path);
-    if (t) return render(url, env, { path, tool: t, title: t.title, pill: t.pill, icon: t.icon, h1: t.name, sub: t.sub, desc: t.desc });
+    if (t) return render(url, env, { path, tool: t, title: t.title, pill: t.pill, icon: t.icon, h1: t.h1 || t.name, sub: t.sub, desc: t.desc });
     return render(url, env, {
       path: '/tools', title: 'Page not found', pill: '404', icon: 'ri-error-warning-line', h1: 'Tool not found',
       sub: 'This tool does not exist. Try one of our free tools below.', desc: 'Page not found'
@@ -135,15 +159,36 @@ async function crop(req, env) {
 
 const GRADS = { 'ai-background-remover': 'linear-gradient(135deg,#2563eb,#1e40af)', 'image-optimizer': 'linear-gradient(135deg,#06b6d4,#0e7490)', 'image-crop': 'linear-gradient(135deg,#10b981,#047857)' };
 
+const SITE = 'https://seotize.net';
+const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c')}</script>`;
+const schema = t => ld({
+  '@type': 'WebApplication', name: t.h1 || t.name, url: SITE + '/tools/' + t.slug, description: t.desc,
+  applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@id': SITE + '/#org' }
+}) + ld({
+  '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Free SEO Tools', '/tools'], [t.h1 || t.name, '/tools/' + t.slug]]
+    .map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path }))
+});
+
+// How-to, background and FAQ under each tool: the text that lets the page rank for more than its name
+const guide = t => `<section class="guide">
+  <div><h2>How to use the ${t.h1 || t.name}</h2><ol class="howto">${t.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
+  <div class="prose"><h2>${t.about[0]}</h2>${t.about.slice(1).map(x => `<p>${x}</p>`).join('')}</div>
+</section>
+<section class="more"><div class="section-head"><h2>Common questions</h2></div>
+  <div class="faq-list">${t.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
+
 function render(url, env, o, status = 200) {
   const t = o.tool;
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${o.title} | SEOTIZE</title>
+<title>${o.title} | Seotize</title>
+<meta name="robots" content="${status === 200 ? 'index, follow, max-image-preview:large' : 'noindex'}">
 <meta name="description" content="${o.desc}">
 <link rel="canonical" href="${url.origin}${o.path}">
-<meta property="og:title" content="${o.title} | SEOTIZE"><meta property="og:description" content="${o.desc}"><meta property="og:type" content="website">
+<meta property="og:site_name" content="Seotize"><meta property="og:url" content="${url.origin}${o.path}"><meta property="og:image" content="${SITE}/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="${o.title} | Seotize"><meta property="og:description" content="${o.desc}"><meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -157,6 +202,7 @@ function render(url, env, o, status = 200) {
 <meta name="theme-color" content="#0b1222">
 <link rel="stylesheet" href="/assets/site.css">
 ${t ? '<script data-cfasync="false" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsInit" async defer></script>' : ''}
+${t ? schema(t) : ''}
 <style>${CSS}</style>
 </head><body><!--email_off-->
 <script data-cfasync="false">try{localStorage.getItem('theme')==='dark'&&document.body.classList.add('dark')}catch(e){}</script>
@@ -186,6 +232,7 @@ ${NAV}
          <div><i class="ri-flashlight-line"></i><b>Fast</b><span>Runs on a global edge network.</span></div>
          <div><i class="ri-hand-heart-line"></i><b>Free</b><span>No sign-up, no watermark.</span></div>
        </div>
+       ${guide(t)}
        <section class="more"><div class="section-head"><span class="eyebrow"><span class="dot"></span>Keep going</span><h2>More free tools</h2></div><div class="tools-grid two" data-stagger>${TOOLS.filter(x => x !== t).map(card).join('')}</div></section>`
     : `<div class="tools-grid" data-stagger>${TOOLS.map(card).join('')}</div>
        <section class="more"><div class="cta-band"><span class="eyebrow" style="color:#93c5fd"><span class="dot"></span>Need more than tools?</span><h2 style="margin-top:1rem">Grow with real people, not bots.</h2><p>SEOTIZE combines real user engagement, AI content and a global CDN to lift your rankings.</p><div class="cta-buttons"><a href="/connect.html" class="btn btn-light btn-lg">Get Started Free <i class="ri-arrow-right-line"></i></a><a href="/#features" class="btn btn-outline-light btn-lg">See features</a></div></div></section>`}
@@ -202,7 +249,7 @@ ${FOOTER}${MNAV}
 
 const MINI = { 'ai-background-remover': ['bgremove', 'ri-timer-flash-line', 'Ready in seconds'], 'image-optimizer': ['optimize', 'ri-arrow-down-circle-line', 'Up to 90% smaller'], 'image-crop': ['crop', 'ri-aspect-ratio-line', '5 aspect ratios'] };
 
-const card = t => `<a class="card tool-card" href="/tools/${t.slug}"><div class="tool-preview" data-mini="${MINI[t.slug][0]}"><span class="chip tag">${t.tag}</span></div><div class="tool-body"><h3>${t.name}</h3><p>${t.desc}</p><div class="tool-foot"><span class="tool-stat"><i class="${MINI[t.slug][1]}"></i>${MINI[t.slug][2]}</span><span class="go">Open tool <i class="ri-arrow-right-line"></i></span></div></div></a>`;
+const card = t => `<a class="card tool-card" href="/tools/${t.slug}"><div class="tool-preview" data-mini="${MINI[t.slug][0]}"><span class="chip tag">${t.tag}</span></div><div class="tool-body"><h3>${t.name}</h3><p>${t.short || t.desc}</p><div class="tool-foot"><span class="tool-stat"><i class="${MINI[t.slug][1]}"></i>${MINI[t.slug][2]}</span><span class="go">Open tool <i class="ri-arrow-right-line"></i></span></div></div></a>`;
 
 const DROP = hint => `<label class="drop" id="drop"><input type="file" id="file" accept="image/*" hidden><div class="dicon"><i class="ri-upload-cloud-2-line"></i></div><b>Drop your image here</b><small>or <u>click to browse</u> · ${hint}</small><span class="paste-hint"><i class="ri-clipboard-line"></i>You can also paste an image</span></label>`;
 
@@ -220,15 +267,15 @@ const BODY = {
     <div class="view" id="edit"><img id="op" class="checker prev" alt="">
       <div class="est"><span>Original<b id="fn"></b></span><span>New size<b id="es">…</b></span></div>
       <div class="opts center">
-        <label>Format<select id="fmt"><option value="webp">WebP</option><option value="avif">AVIF</option><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label>
-        <label>Quality: <b id="qv">80</b><input type="range" id="q" min="1" max="100" value="80"></label></div>
+        <label>Format<select id="fmt" class="select"><option value="webp">WebP</option><option value="avif">AVIF</option><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label>
+        <label><span>Quality: <b id="qv">80</b></span><input type="range" id="q" min="1" max="100" value="80"></label></div>
       <button class="btn btn-primary btn-lg wide" id="go"><i class="ri-speed-up-line"></i>Optimize image</button>
     </div>${PROG(['Upload', 'Optimizing', 'Finish'])}${END(k, `<div class="stats"><div><small>Original</small><b id="o1"></b></div><div><small>Optimized</small><b id="o2"></b></div><div><small>Saved</small><b id="o3"></b></div></div>${DL('Download image')}`)}`,
   'image-crop': k => `<div class="view" id="up" style="display:block">${DROP('JPG, PNG, WEBP, AVIF · up to 25 MB')}</div>
     <div class="view" id="edit">
       <div class="ratios" id="ratios"><button class="on" data-r="0">Free</button><button data-r="1">1:1</button><button data-r="1.3333">4:3</button><button data-r="1.7778">16:9</button><button data-r="0.5625">9:16</button></div>
       <div class="stage"><img id="ci" alt=""><div class="cbox" id="cb"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
-      <div class="opts center"><span class="dim" id="cw"></span><label>Format<select id="fmt"><option value="">Same as original</option><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label></div>
+      <div class="opts center"><span class="dim" id="cw"></span><label>Format<select id="fmt" class="select"><option value="">Same as original</option><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label></div>
       <button class="btn btn-primary btn-lg wide" id="go"><i class="ri-crop-line"></i>Crop image</button>
     </div>${PROG(['Upload', 'Cropping', 'Finish'])}${END(k, DL('Download image'))}`
 };
@@ -369,7 +416,7 @@ const FOOTER = `<footer class="footer">
         <p>Real people, real rankings. Human engagement, AI content and a global CDN &mdash; in one platform.</p>
       </div>
       <div><h2>Product</h2><ul>
-        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free Tools</a></li><li><a href="/connect.html">Get Started</a></li>
+        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free SEO Tools</a></li><li><a href="/tools/image-optimizer">SEO Image Optimizer</a></li><li><a href="/tools/ai-background-remover">AI Background Remover</a></li><li><a href="/connect.html">Get Started</a></li>
       </ul></div>
       <div><h2>Company</h2><ul>
         <li><a href="/about-us.html">About Us</a></li><li><a href="/contact-us.html">Contact Us</a></li><li><a href="/partner/">Become a Partner</a></li>
@@ -414,8 +461,15 @@ const CSS = String.raw`
 .trust-row i{color:var(--primary)}
 .tools-grid.two{grid-template-columns:repeat(2,1fr)}
 .more{margin:4.5rem 0 1rem}
-.tool{max-width:860px;margin:0 auto;padding:0;overflow:hidden;box-shadow:var(--shadow-lg)}
-.tool-head{display:flex;align-items:center;gap:.85rem;padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.guide{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(2rem,5vw,4rem);max-width:1060px;margin:4.5rem auto 0}
+.guide h2,.guide .prose h2{font-family:var(--font-display);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:0 0 1.2rem}
+.howto{list-style:none;counter-reset:s;display:grid;gap:1.1rem}
+.howto li{counter-increment:s;display:flex;gap:.9rem;color:var(--text-2);line-height:1.6}
+.howto li::before{content:counter(s);flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--glow);color:var(--primary-ink);font-weight:700;font-size:.9rem}
+.faq-list{max-width:860px;margin:0 auto}
+@media (max-width:820px){.guide{grid-template-columns:1fr;margin-top:3rem}}
+.tool{max-width:860px;margin:0 auto;padding:0;box-shadow:var(--shadow-lg)}
+.tool-head{border-radius:var(--radius-lg) var(--radius-lg) 0 0;display:flex;align-items:center;gap:.85rem;padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface-2)}
 .tool-head b{display:block;font-size:.98rem}.tool-head small{color:var(--text-light);font-size:.8rem}
 .tool-head .chip{margin-left:auto}
 .ticon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;color:#fff;box-shadow:0 10px 20px -10px var(--glow-strong)}
@@ -436,8 +490,6 @@ const CSS = String.raw`
 .opts{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;align-items:flex-end}
 .opts.center{justify-content:center;margin:1.2rem 0 0}
 .opts label{flex:1 1 160px;min-width:0;max-width:280px;display:flex;flex-direction:column;gap:.45rem;font-size:.85rem;font-weight:600;color:var(--text-2);text-align:left}
-.opts select{padding:.75rem .85rem;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 .92rem var(--font-body);outline:none}
-.opts select:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--glow)}
 .opts input[type=range]{accent-color:var(--primary);height:40px}
 .opts b{color:var(--primary)}
 .dim{font-family:var(--font-mono);font-size:.82rem;font-weight:600;color:var(--primary);background:var(--glow);padding:.75rem 1rem;border-radius:12px}
