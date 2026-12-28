@@ -156,6 +156,9 @@
     });
     if (label) label.htmlFor = btn.id; // clicking the label opens the menu, not the hidden select
     sel.addEventListener('change', sync);
+    // Scripts that set select.value fire no event, so update the menu from the setter
+    const val = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return val.get.call(sel); }, set(v) { val.set.call(sel, v); sync(); } });
     if (sel.form) sel.form.addEventListener('reset', () => setTimeout(sync));
     sync();
   }
