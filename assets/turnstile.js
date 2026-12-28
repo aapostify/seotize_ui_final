@@ -35,7 +35,8 @@
       const clear = fn(d.expiredCallback) || onError || (ok ? () => ok('') : null);
       el.dataset.tsId = window.turnstile.render(el, {
         sitekey: d.sitekey,
-        theme: d.theme || 'auto',
+        // "auto" would follow the OS; follow the site's own light/dark switch instead
+        theme: d.theme && d.theme !== 'auto' ? d.theme : document.body.classList.contains('dark') ? 'dark' : 'light',
         size: d.size || 'normal',
         retry: 'auto',
         'refresh-expired': 'auto',

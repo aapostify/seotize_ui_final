@@ -75,6 +75,92 @@
     requestAnimationFrame(spy);
   }
 
+  /* ---------------- Select menus ----------------
+     Every <select> gets a menu in the site design. The native element stays in the form and
+     keeps the value, so form code reads .value and "change" events exactly as before.
+     Options can carry data-icon (Remix icon class) and data-hint (second line). */
+  let selId = 0;
+  function enhanceSelect(sel) {
+    if (sel.multiple || sel.closest('.sel')) return;
+    const id = 'sel-' + (++selId), label = sel.labels && sel.labels[0];
+    const name = sel.getAttribute('aria-label') || (label ? (label.contains(sel) ? label.firstChild.textContent : label.textContent).trim() : '');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ico = o => o.dataset.icon ? `<i class="sel-ico ${esc(o.dataset.icon)}" aria-hidden="true"></i>` : '';
+    const box = document.createElement('div');
+    box.className = 'sel';
+    sel.before(box);
+    box.append(sel);
+    box.insertAdjacentHTML('beforeend', `<button type="button" class="sel-btn" id="${id}-btn" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}"></button>
+      <ul class="sel-list" id="${id}" role="listbox" aria-label="${esc(name)}">${Array.from(sel.options).map((o, i) => `<li class="sel-opt" id="${id}-${i}" role="option">${ico(o)}<span>${esc(o.text)}${o.dataset.hint ? `<small>${esc(o.dataset.hint)}</small>` : ''}</span><svg class="sel-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></li>`).join('')}</ul>`);
+    const btn = $('.sel-btn', box), opts = $$('.sel-opt', box);
+    let cur = 0, typed = '', typeTimer;
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+
+    const isOpen = () => box.classList.contains('open');
+    function sync() {
+      const o = sel.options[sel.selectedIndex] || sel.options[0];
+      btn.innerHTML = `${ico(o)}<span class="sel-val">${esc(o.text)}</span><svg class="sel-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>`;
+      btn.setAttribute('aria-label', (name ? name + ': ' : '') + o.text);
+      opts.forEach((li, i) => li.setAttribute('aria-selected', String(i === sel.selectedIndex)));
+    }
+    function mark(i) {
+      cur = Math.max(0, Math.min(opts.length - 1, i));
+      opts.forEach((li, k) => li.classList.toggle('active', k === cur));
+      btn.setAttribute('aria-activedescendant', opts[cur].id);
+      const li = opts[cur], list = li.parentElement; // scroll the menu only, never the page
+      if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop - 6;
+      else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight + 6;
+    }
+    function open() {
+      const r = btn.getBoundingClientRect(), h = $('.sel-list', box).offsetHeight + 12;
+      const foot = $('.mobile-nav'), low = window.innerHeight - (foot ? foot.offsetHeight : 0);
+      box.classList.toggle('up', r.bottom + h > low && r.top - h > (topnav ? topnav.offsetHeight : 0));
+      box.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+      mark(sel.selectedIndex);
+    }
+    function close() {
+      box.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.removeAttribute('aria-activedescendant');
+    }
+    function choose(i) {
+      close();
+      if (i === sel.selectedIndex) return;
+      sel.selectedIndex = i;
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    btn.addEventListener('click', () => isOpen() ? close() : open());
+    btn.addEventListener('blur', close);
+    btn.addEventListener('keydown', e => {
+      const k = e.key, was = isOpen();
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); was ? mark(cur + (k === 'ArrowDown' ? 1 : -1)) : open(); }
+      else if (was && (k === 'Home' || k === 'End')) { e.preventDefault(); mark(k === 'Home' ? 0 : opts.length - 1); }
+      else if (was && (k === 'Enter' || k === ' ')) { e.preventDefault(); choose(cur); }
+      else if (was && k === 'Escape') { e.preventDefault(); close(); }
+      else if (was && k === 'Tab') choose(cur);
+      else if (k.length === 1 && k !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        typed += k.toLowerCase();
+        clearTimeout(typeTimer);
+        typeTimer = setTimeout(() => { typed = ''; }, 600);
+        const hit = Array.from(sel.options).findIndex(o => o.text.toLowerCase().startsWith(typed));
+        if (hit > -1) { if (!was) open(); mark(hit); }
+      }
+    });
+    opts.forEach((li, i) => {
+      li.addEventListener('pointermove', () => { if (cur !== i) mark(i); });
+      li.addEventListener('mousedown', e => e.preventDefault()); // keep focus on the button
+      li.addEventListener('click', e => { e.preventDefault(); choose(i); });
+    });
+    if (label) label.htmlFor = btn.id; // clicking the label opens the menu, not the hidden select
+    sel.addEventListener('change', sync);
+    if (sel.form) sel.form.addEventListener('reset', () => setTimeout(sync));
+    sync();
+  }
+  $$('select').forEach(enhanceSelect);
+
   /* ---------------- Cursor glow on cards ---------------- */
   $$('.tool-card').forEach(c => c.addEventListener('pointermove', e => {
     const r = c.getBoundingClientRect();

@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Blog - SEOTIZE | SEO Insights & Strategies</title>
-    <meta name="description" content="Discover the latest SEO strategies, AI content tips, and digital marketing insights from SEOTIZE experts. Stay ahead with cutting-edge SEO knowledge.">
-    <meta name="robots" content="index, follow">
+    <title>SEO Blog: Guides, Tips & AI Content Strategies | Seotize</title>
+    <meta name="description" content="Practical SEO guides on title tags, featured snippets, image SEO, keyword research and AI content. New articles from the Seotize team.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://seotize.net/blogs">
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SEOTIZE">
-    <meta property="og:title" content="Blog - SEOTIZE | SEO Insights & Strategies">
-    <meta property="og:description" content="Discover the latest SEO strategies, AI content tips, and digital marketing insights from SEOTIZE experts. Stay ahead with cutting-edge SEO knowledge.">
+    <meta property="og:title" content="SEO Blog: Guides, Tips & AI Content Strategies | Seotize">
+    <meta property="og:description" content="Practical SEO guides on title tags, featured snippets, image SEO, keyword research and AI content. New articles from the Seotize team.">
     <meta property="og:url" content="https://seotize.net/blogs">
-    <meta property="og:image" content="https://seotize.net/seotize.png">
+    <meta property="og:image" content="https://seotize.net/assets/og.png">
         <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@seotize">
-    <meta name="twitter:title" content="Blog - SEOTIZE | SEO Insights & Strategies">
-    <meta name="twitter:description" content="Discover the latest SEO strategies, AI content tips, and digital marketing insights from SEOTIZE experts.">
-    <meta name="twitter:image" content="https://seotize.net/seotize.png">
+    <meta name="twitter:title" content="SEO Blog: Guides, Tips & AI Content Strategies | Seotize">
+    <meta name="twitter:description" content="Practical SEO guides on title tags, featured snippets, image SEO, keyword research and AI content. New articles from the Seotize team.">
+    <meta name="twitter:image" content="https://seotize.net/assets/og.png">
     <!-- JSON-LD: Blog listing -->
     <script type="application/ld+json">
     {
@@ -83,6 +83,7 @@
   .page-btn:disabled{opacity:.4;cursor:not-allowed}
   .page-info{color:var(--text-light);font-size:.85rem;padding:0 .3rem}
   .pagination .page-info:last-child{flex-basis:100%;text-align:center;margin-top:.4rem}
+  .retry{margin-top:1.2rem}
   /* Reader (article modal) */
   .reader{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .reader.active{display:flex}
@@ -114,6 +115,21 @@
   .reader .blog-content li::marker{color:var(--primary)}
   .reader .blog-content blockquote{border-left:4px solid var(--primary);padding:1.25rem 1.5rem;margin:2rem 0;font-style:italic;color:var(--text);background:var(--bg);border-radius:0 8px 8px 0}
   .reader .blog-content pre{background:var(--bg);padding:1.5rem;border-radius:12px;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--border)}
+  .reader .blog-content h2,.reader .blog-content h3{scroll-margin-top:88px}
+  .reader-crumb{display:flex;align-items:center;gap:.4rem;margin-bottom:1.25rem;font-size:.85rem;color:var(--text-light);min-width:0}
+  .reader-crumb a{color:var(--primary-ink);font-weight:600;text-decoration:none}
+  .reader-crumb a:hover{text-decoration:underline}
+  .reader-crumb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toc{margin-bottom:2rem;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+  .toc summary{padding:1rem 1.25rem;font-weight:700;cursor:pointer}
+  .toc ol{display:grid;gap:.5rem;padding:0 1.25rem 1.1rem 2.6rem}
+  .toc a{color:var(--text-2);text-decoration:none}
+  .toc a:hover{color:var(--primary-ink);text-decoration:underline}
+  .reader-tool{display:flex;align-items:center;gap:1rem;margin-top:2.5rem;padding:1.25rem 1.4rem;border-radius:16px;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));background:color-mix(in srgb,var(--primary) 7%,var(--surface));color:var(--text);text-decoration:none;transition:border-color .2s,transform .3s var(--ease)}
+  .reader-tool:hover{border-color:var(--primary);transform:translateY(-2px)}
+  .reader-tool b{display:block;font-size:1.05rem}
+  .reader-tool small{display:block;color:var(--text-light);font-size:.9rem;line-height:1.5}
+  .reader-tool>i:last-child{margin-left:auto;color:var(--primary);font-size:1.3rem}
   .related{width:350px;flex-shrink:0;padding:2rem 2rem 2rem 0;position:sticky;top:68px;align-self:flex-start}
   .sidebar-title{display:flex;align-items:center;gap:.5rem;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:1.5rem;padding-bottom:.75rem;border-bottom:2px solid var(--primary)}
   .sidebar-title i{color:var(--primary);font-size:1.3rem}
@@ -188,7 +204,7 @@
 <div class="reader" id="blogModal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
   <div class="reader-panel" id="readerPanel">
     <div class="reader-bar">
-      <h1 class="reader-title" id="readerTitle"></h1>
+      <h2 class="reader-title" id="readerTitle"></h2>
       <button class="reader-btn" id="shareBtn" aria-label="Share article"><i class="ri-share-forward-line"></i></button>
       <button class="reader-btn reader-close" onclick="closeBlogModal()" aria-label="Close article"><i class="ri-close-line"></i></button>
       <span class="reader-progress" id="readerProgress"></span>
@@ -207,7 +223,7 @@
         <p>Real people, real rankings. Human engagement, AI content and a global CDN &mdash; in one platform.</p>
       </div>
       <div><h2>Product</h2><ul>
-        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free Tools</a></li><li><a href="/connect.html">Get Started</a></li>
+        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free SEO Tools</a></li><li><a href="/tools/image-optimizer">SEO Image Optimizer</a></li><li><a href="/tools/ai-background-remover">AI Background Remover</a></li><li><a href="/connect.html">Get Started</a></li>
       </ul></div>
       <div><h2>Company</h2><ul>
         <li><a href="/about-us.html">About Us</a></li><li><a href="/contact-us.html">Contact Us</a></li><li><a href="/partner/">Become a Partner</a></li>
@@ -252,26 +268,21 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const API = 'https://api.seotize.net';
   const SITE = 'https://seotize.net';
-  const LIST_TITLE = 'Blog - SEOTIZE | SEO Insights & Strategies';
+  const LIST_TITLE = 'SEO Blog: Guides, Tips & AI Content Strategies | Seotize';
   const LIST_DESC = document.querySelector('meta[name="description"]').getAttribute('content');
-  // Clean, crawlable article URL (also what the blog worker renders server-side)
-  const link = id => '/blogs?id=' + encodeURIComponent(id);
+  // The blog worker (workers/blog-worker.js) serves articles at /blogs/<slug>/<id> and marks the page
+  // with data-clean-urls. Without the worker only /blogs?id=<id> works, so fall back to that.
+  const CLEAN = document.documentElement.hasAttribute('data-clean-urls');
+  const slug = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '') || 'article';
+  const link = b => CLEAN ? '/blogs/' + slug(b.subject) + '/' + encodeURIComponent(b._id) : '/blogs?id=' + encodeURIComponent(b._id);
+  const idFromUrl = () => {
+      const m = location.pathname.match(/^\/blogs\/[^/]+\/([^/]+)\/?$/);
+      return m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('id');
+  };
+  const listUrl = () => '/blogs' + (page > 1 ? '?page=' + page : '');
   // Ask the image CDN for a cropped copy so every thumbnail has the same ratio and weight
   const sized = (url, w, h) => !url ? '' : /image-api\.seotize\.net/.test(url) ? url + (url.includes('?') ? '&' : '?') + `w=${w}&h=${h}&fit=cover` : url;
-  let blogs = [], page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page')) || 1), total = 1, totalBlogs = 0, search = '', category = 'all', loading = false, keywords = {};
-
-  const placeholders = [
-      { _id: 'p1', title: 'SEO Strategies for Modern Search', image_url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop' },
-      { _id: 'p2', title: 'AI Content Creation Guide', image_url: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=300&fit=crop' },
-      { _id: 'p3', title: 'Technical SEO Optimization', image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop' },
-      { _id: 'p4', title: 'Local SEO Marketing', image_url: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&h=300&fit=crop' },
-      { _id: 'p5', title: 'Analytics Data Strategies', image_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop' },
-      { _id: 'p6', title: 'Voice Search Optimization', image_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop' },
-      { _id: 'p7', title: 'Mobile SEO Best Practices', image_url: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=300&fit=crop' },
-      { _id: 'p8', title: 'Content Marketing Strategies', image_url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop' },
-      { _id: 'p9', title: 'Link Building Techniques', image_url: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=400&h=300&fit=crop' }
-  ];
-  placeholders.forEach(p => { p.subject = p.subject || p.title; p.creation_date = p.creation_date || new Date().toUTCString(); });
+  let blogs = [], page = Math.max(1, parseInt(new URLSearchParams(location.search).get('page')) || 1), total = 1, totalBlogs = 0, search = '', category = 'all', loading = false, failed = false, keywords = {};
 
   function getKeywords(subjects) {
       // Common/filler words to exclude
@@ -309,7 +320,9 @@
   async function loadBlogs() {
       if (loading) return;
       loading = true;
-      document.getElementById('loadingSpinner').style.display = 'flex';
+      failed = false;
+      const hasCards = !!document.querySelector('#blogGrid a[data-id]');
+      if (search || page > 1 || !hasCards) document.getElementById('loadingSpinner').style.display = 'flex';
       
       try {
           let url = `${API}/blogs?page=${page}&page_size=9`;
@@ -331,14 +344,13 @@
               }
           } else throw new Error('API Error');
       } catch (e) {
-          console.log(e);
-          blogs = placeholders.slice((page - 1) * 9, page * 9);
-          total = Math.ceil(placeholders.length / 9);
-          totalBlogs = placeholders.length;
-          if (!keywords.seo) keywords = { seo: 20, content: 15, marketing: 12, analytics: 8, technical: 6, mobile: 4 };
+          console.error('Could not load articles:', e);
+          failed = true;
+          blogs = [];
       }
       
-      render();
+      // If the API fails, keep the articles the server already rendered
+      if (!(failed && hasCards)) render();
       loading = false;
       document.getElementById('loadingSpinner').style.display = 'none';
   }
@@ -347,7 +359,7 @@
       const subjects = blogs.map(b => b.subject);
       const kws = getKeywords(subjects);
       
-      if (kws.length > 0 && !blogs[0]._id.startsWith('p')) {
+      if (kws.length > 0) {
           try {
               const res = await fetch(`${API}/blogs?keywords=${kws.map(([k]) => k).join(',')}`);
               const data = await res.json();
@@ -355,14 +367,13 @@
           } catch (e) { }
       }
       
-      if (!Object.keys(keywords).length) keywords = { seo: 20, content: 15, marketing: 12, analytics: 8, technical: 6, mobile: 4 };
       renderFilters();
   }
 
   function renderFilters() {
       const html = `
           <button class="filter-btn ${category === 'all' ? 'active' : ''}" onclick="setFilter('all')">
-              All Posts <span class="filter-count">${totalBlogs || '∞'}</span>
+              All Posts <span class="filter-count">${totalBlogs}</span>
           </button>
           ${Object.entries(keywords)
               .filter(([k, c]) => c > 0)  // Only show keywords with count > 0
@@ -441,7 +452,7 @@
       pagination.style.display = 'flex';
       pagination.innerHTML = '';
       
-      const prevBtn = createPageButton('‹', page > 1, () => goPage(page - 1));
+      const prevBtn = createPageButton('‹', page > 1, page - 1);
       prevBtn.setAttribute('aria-label', 'Previous page');
       pagination.appendChild(prevBtn);
       
@@ -452,7 +463,7 @@
       if (page >= total - 2) startPage = Math.max(1, total - 4);
       
       if (startPage > 1) {
-          const firstBtn = createPageButton('1', true, () => goPage(1));
+          const firstBtn = createPageButton('1', true, 1);
           pagination.appendChild(firstBtn);
           if (startPage > 2) {
               const dots = document.createElement('span');
@@ -463,7 +474,7 @@
       }
       
       for (let i = startPage; i <= endPage; i++) {
-          const btn = createPageButton(i, true, () => goPage(i), i === page);
+          const btn = createPageButton(i, true, i, i === page);
           pagination.appendChild(btn);
       }
       
@@ -474,11 +485,11 @@
               dots.className = 'page-info';
               pagination.appendChild(dots);
           }
-          const lastBtn = createPageButton(total, true, () => goPage(total));
+          const lastBtn = createPageButton(total, true, total);
           pagination.appendChild(lastBtn);
       }
       
-      const nextBtn = createPageButton('›', page < total, () => goPage(page + 1));
+      const nextBtn = createPageButton('›', page < total, page + 1);
       nextBtn.setAttribute('aria-label', 'Next page');
       pagination.appendChild(nextBtn);
       
@@ -492,46 +503,47 @@
       window.gsap && gsap.fromTo('.page-btn, .page-info', { opacity: 0, y: 10, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.05, ease: "back.out(1.7)" });
   }
 
-  function createPageButton(text, enabled, onClick, active = false) {
-      const btn = document.createElement('button');
+  // Real links, so crawlers can follow them after this script has re-rendered the page
+  function createPageButton(text, enabled, target, active = false) {
+      const btn = document.createElement(enabled ? 'a' : 'button');
       btn.className = `page-btn ${active ? 'active' : ''}`;
       btn.textContent = text;
-      btn.disabled = !enabled;
-      if (enabled) btn.addEventListener('click', onClick);
+      if (!enabled) { btn.disabled = true; return btn; }
+      btn.href = '/blogs' + (target > 1 ? '?page=' + target : '');
+      if (active) btn.setAttribute('aria-current', 'page');
+      btn.addEventListener('click', e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          goPage(target);
+      });
       return btn;
   }
 
   function goPage(p) {
       if (p !== page && p >= 1 && p <= total && !loading) {
           page = p;
-          const u = new URL(location.href);
-          if (p > 1) u.searchParams.set('page', p); else u.searchParams.delete('page');
-          window.history.replaceState({}, '', u);
+          window.history.replaceState({}, '', listUrl());
           loadBlogs();
           window.scrollTo({ top: 0, behavior: 'smooth' });
       }
   }
 
   async function openBlog(id) {
-      if (id.startsWith('p')) {
-          const blog = placeholders.find(b => b._id === id);
-          showModal(blog.subject || blog.title, blog.image_url, 'Demo', new Date().toUTCString(), '<p>This is a demo article showcasing the blog functionality. In production, full article content would be displayed here.</p>', id);
-          window.history.pushState({}, '', link(id));
-          return;
-      }
-
       document.getElementById('loadingSpinner').style.display = 'flex';
 
       try {
-          const res = await fetch(`${API}/blog/${id}`);
+          const res = await fetch(`${API}/blog/${encodeURIComponent(id)}`);
           const data = await res.json();
+          if (!data.subject) throw new Error('Article not found');
+          const path = link({ _id: id, subject: data.subject });
           showModal(data.subject, data.image_url, getCategoryFromSubject(data.subject), data.creation_date, data.body, id);
 
-          const newUrl = new URL(link(id), SITE);
-          if (location.pathname + location.search !== link(id)) window.history.pushState({}, '', link(id));
+          const newUrl = new URL(path, SITE);
+          if (idFromUrl() !== id) window.history.pushState({}, '', path);
+          else if (location.pathname + location.search !== path) window.history.replaceState({}, '', path);
 
           // Update page title and meta for this article so Googlebot sees them
-          document.title = `${data.subject} - SEOTIZE Blog`;
+          document.title = `${data.subject} | Seotize Blog`;
           document.querySelector('meta[name="description"]').setAttribute('content', (data.title || data.subject).slice(0, 160));
           document.querySelector('meta[property="og:title"]').setAttribute('content', data.subject);
           document.querySelector('meta[property="og:description"]').setAttribute('content', data.title || data.subject);
@@ -565,7 +577,7 @@
           });
           document.head.appendChild(ld);
       } catch (e) {
-          showModal('Error', '', 'Error', new Date().toUTCString(), '<p>Unable to load article. Please try again later.</p>', 'error');
+          showModal('Article unavailable', '', 'Blog', new Date().toUTCString(), '<p>This article could not be loaded. Please try again later or <a href="/blogs">browse all articles</a>.</p>', 'error');
       }
 
       document.getElementById('loadingSpinner').style.display = 'none';
@@ -582,7 +594,9 @@
     if (blogs.length === 0) {
       grid.style.display = 'none';
       noRes.style.display = 'block';
-      noRes.innerHTML = `<h3>No results found for "${esc(search)}"</h3><p>Try different keywords or browse all posts</p>`;
+      noRes.innerHTML = failed
+        ? `<h3>Articles could not be loaded</h3><p>Check your connection and try again.</p><button class="btn btn-ghost retry" onclick="loadBlogs()">Try again</button>`
+        : `<h3>${search ? `No results for "${esc(search)}"` : 'No articles yet'}</h3><p>${search ? 'Try different keywords or browse all posts.' : 'New guides are on the way.'}</p>`;
       window.gsap && gsap.fromTo(noRes, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6 });
       document.getElementById('pagination').style.display = 'none';
       return;
@@ -590,7 +604,7 @@
     noRes.style.display = 'none';
     grid.style.display = 'grid';
     grid.innerHTML = blogs.map((b, i) => `
-      <a class="card card-hover blog-card" href="${link(b._id)}" data-id="${esc(b._id)}">
+      <a class="card card-hover blog-card" href="${link(b)}" data-id="${esc(b._id)}">
         <div class="thumb"><img src="${esc(sized(b.image_url, 750, 422))}" alt="${esc(b.subject)}" width="750" height="422"${i > 2 ? ' loading="lazy"' : ''}><span class="cat">${esc(getCategoryFromSubject(b.subject))}</span></div>
         <div class="body">
           <div class="meta"><i class="ri-calendar-line"></i><time datetime="${esc(isoDate(b.creation_date))}">${formatApiDate(b.creation_date)}</time></div>
@@ -620,11 +634,12 @@
         <div class="prose blog-content">${cleanContent}</div>
       </article></div>
       ${relatedBlogs.length ? `<aside class="related"><h2 class="sidebar-title"><i class="ri-article-line"></i>Related Articles</h2>
-        ${relatedBlogs.map(blog => `<a class="related-card" href="${link(blog._id)}" data-id="${esc(blog._id)}">
+        ${relatedBlogs.map(blog => `<a class="related-card" href="${link(blog)}" data-id="${esc(blog._id)}">
           <img src="${esc(sized(blog.image_url, 700, 394))}" alt="" width="700" height="394" loading="lazy">
           <div class="related-body"><span class="related-cat">${esc(getCategoryFromSubject(blog.subject))}</span><h3>${esc(blog.subject)}</h3>
           <small><i class="ri-calendar-line"></i>${formatApiDate(blog.creation_date)}</small></div></a>`).join('')}
       </aside>` : ''}`;
+    decorate();
     const wasOpen = modal.classList.contains('active');
     const panel = document.getElementById('readerPanel');
     modal.classList.add('active');
@@ -637,6 +652,35 @@
     }
   }
 
+  // Extras for every article, whether it came from the server or was opened here:
+  // reading time, a table of contents built from its h2s, and a link to a matching free tool
+  const TOOL_LINKS = [
+      [/background|product photo|transparent/i, '/tools/ai-background-remover', 'AI Background Remover', 'Cut out any photo and download a transparent PNG. Free, no sign-up.'],
+      [/image|webp|avif|page speed|core web vitals|loading|performance/i, '/tools/image-optimizer', 'SEO Image Optimizer', 'Compress images and convert them to WebP or AVIF. Free, no sign-up.']
+  ];
+  function decorate() {
+      const content = document.querySelector('.blog-content'), meta = document.querySelector('.reader-date');
+      if (!content || content.dataset.ready) return;
+      content.dataset.ready = '1';
+      const words = content.textContent.trim().split(/\s+/).length;
+      if (words > 150) meta.insertAdjacentHTML('afterend', `<span class="reader-date"><i class="ri-time-line"></i>${Math.ceil(words / 220)} min read</span>`);
+      const heads = [...content.querySelectorAll('h2')];
+      if (heads.length > 2) {
+          heads.forEach((h, i) => { h.id = h.id || 'section-' + (i + 1); });
+          content.insertAdjacentHTML('beforebegin', `<details class="toc" open><summary>In this article</summary><ol>${heads.map(h => `<li><a href="#${esc(h.id)}">${esc(h.textContent)}</a></li>`).join('')}</ol></details>`);
+          // Scroll inside the reader without touching the URL: a hash change would trigger popstate
+          content.previousElementSibling.addEventListener('click', e => {
+              const a = e.target.closest('a');
+              if (!a) return;
+              e.preventDefault();
+              document.getElementById(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: 'smooth' });
+          });
+      }
+      const title = document.getElementById('readerTitle').textContent;
+      const tool = TOOL_LINKS.find(t => t[0].test(title));
+      if (tool && !document.querySelector('.reader-tool')) content.insertAdjacentHTML('afterend', `<a class="reader-tool" href="${tool[1]}"><span><b>${tool[2]}</b><small>${tool[3]}</small></span><i class="ri-arrow-right-line"></i></a>`);
+  }
+
   function closeBlogModal() {
     const modal = document.getElementById('blogModal');
     if (!modal.classList.contains('active')) return;
@@ -644,9 +688,7 @@
     const done = () => { modal.classList.remove('active'); panel.style.opacity = ''; panel.style.transform = ''; };
     if (window.gsap) gsap.to(panel, { opacity: 0, scale: .97, duration: .22, ease: 'power2.in', onComplete: done }); else done();
     document.body.style.overflow = '';
-    const newUrl = new URL(window.location);
-    newUrl.searchParams.delete('id');
-    window.history.pushState({}, '', newUrl);
+    window.history.pushState({}, '', listUrl());
     resetHead();
   }
 
@@ -660,11 +702,11 @@
   }
 
   function checkUrlParams() {
-    const blogId = new URLSearchParams(window.location.search).get('id');
+    const blogId = idFromUrl();
     if (!blogId) return;
     // Already rendered on the server (workers/blog-worker.js): just lock the page scroll
-    if (document.getElementById('blogModal').dataset.ssr === blogId) { document.body.style.overflow = 'hidden'; return; }
-    setTimeout(() => openBlog(blogId), 500);
+    if (document.getElementById('blogModal').dataset.ssr === blogId) { document.body.style.overflow = 'hidden'; decorate(); return; }
+    openBlog(blogId);
   }
 
   // Cards and related links are real <a href> links for crawlers; open them in the reader
@@ -675,7 +717,7 @@
     openBlog(a.dataset.id);
   });
 
-  window.openBlog = openBlog; window.closeBlogModal = closeBlogModal; window.setFilter = setFilter;
+  window.openBlog = openBlog; window.closeBlogModal = closeBlogModal; window.setFilter = setFilter; window.loadBlogs = loadBlogs;
 
   document.getElementById('blogModal').addEventListener('click', e => { if (e.target.id === 'blogModal') closeBlogModal(); });
   document.getElementById('readerPanel').addEventListener('scroll', e => {
@@ -689,7 +731,7 @@
     const i = document.querySelector('#shareBtn i'); i.className = 'ri-check-line'; setTimeout(() => i.className = 'ri-share-forward-line', 1500);
   });
   window.addEventListener('popstate', () => {
-    const id = new URLSearchParams(location.search).get('id');
+    const id = idFromUrl();
     if (!id && document.getElementById('blogModal').classList.contains('active')) {
       document.getElementById('blogModal').classList.remove('active'); document.body.style.overflow = '';
       resetHead();
