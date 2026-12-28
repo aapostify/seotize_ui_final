@@ -3980,12 +3980,12 @@ th, td {
 </a>
 <!-- Logout moved to user dropdown menu -->
 </div>
-<a href="/tools" class="sidebar-promo" target="_blank" rel="noopener">
-<i class="ri-magic-line"></i>
-<b>Free AI image tools</b>
-<span>Remove backgrounds, optimize and crop images in seconds.</span>
-<em>Open tools <i class="ri-arrow-right-up-line" style="font-size:1rem"></i></em>
-</a>
+<div class="sidebar-tools">
+<a href="/tools" class="st-head" target="_blank" rel="noopener">Free image tools<i class="ri-arrow-right-up-line"></i></a>
+<a href="/tools/ai-background-remover" target="_blank" rel="noopener"><i class="ri-magic-line"></i>Remove background</a>
+<a href="/tools/image-optimizer" target="_blank" rel="noopener"><i class="ri-speed-up-line"></i>Optimize image</a>
+<a href="/tools/image-crop" target="_blank" rel="noopener"><i class="ri-crop-line"></i>Crop image</a>
+</div>
 </nav>
 </aside>
 <!-- Mobile Menu Overlay -->
@@ -15573,12 +15573,12 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-fon
 .nav-item:hover{background:var(--bg-tertiary);color:var(--text)}
 .nav-item.active{background:var(--glow);color:var(--primary);font-weight:600}
 .nav-item.active::before{content:"";position:absolute;left:-1rem;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--primary)}
-.sidebar-promo{margin-top:auto;padding:1.1rem;border-radius:18px;color:#fff;background:radial-gradient(120% 120% at 0% 0%,#2563eb 0%,#1e3a8a 55%,#0b1222 100%);position:relative;overflow:hidden;text-decoration:none;display:block}
-.sidebar-promo::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 80% 20%,#000,transparent 70%);-webkit-mask-image:radial-gradient(circle at 80% 20%,#000,transparent 70%)}
-.sidebar-promo b{display:block;font-family:var(--font-display);font-size:1.05rem;margin:.5rem 0 .25rem}
-.sidebar-promo span{font-size:.8rem;color:#c7d2fe;line-height:1.45;display:block}
-.sidebar-promo i{font-size:1.4rem}
-.sidebar-promo em{display:inline-flex;align-items:center;gap:.3rem;margin-top:.7rem;font-style:normal;font-weight:600;font-size:.82rem}
+.sidebar-tools{margin-top:auto;padding:.4rem;border:1px solid var(--border);border-radius:16px;background:var(--bg-tertiary)}
+.sidebar-tools a{display:flex;align-items:center;gap:.65rem;padding:.5rem .6rem;border-radius:11px;font-size:.86rem;font-weight:500;color:var(--text-secondary);text-decoration:none;transition:background .2s,color .2s}
+.sidebar-tools a:hover{background:var(--glow);color:var(--primary)}
+.sidebar-tools a>i{font-size:1.05rem;color:var(--primary)}
+.sidebar-tools .st-head{justify-content:space-between;font-weight:600;color:var(--text)}
+.sidebar-tools .st-head>i{color:inherit;opacity:.6}
 
 .main-content{min-width:0;overflow:visible}
 .header{position:sticky;top:0;z-index:40;background:var(--glass);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--border);padding:.85rem 1.75rem;min-height:68px}
