@@ -175,7 +175,7 @@ const guide = t => `<section class="guide">
   <div><h2>How to use the ${t.h1 || t.name}</h2><ol class="howto">${t.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
   <div class="prose"><h2>${t.about[0]}</h2>${t.about.slice(1).map(x => `<p>${x}</p>`).join('')}</div>
 </section>
-<section class="more"><div class="section-head"><h2>Common questions</h2></div>
+<section class="more tfaq"><div class="section-head"><h2>Common questions</h2></div>
   <div class="faq-list">${t.faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
 
 function render(url, env, o, status = 200) {
@@ -233,7 +233,7 @@ ${NAV}
          <div><i class="ri-hand-heart-line"></i><b>Free</b><span>No sign-up, no watermark.</span></div>
        </div>
        ${guide(t)}
-       <section class="more"><div class="section-head"><span class="eyebrow"><span class="dot"></span>Keep going</span><h2>More free tools</h2></div><div class="tools-grid two" data-stagger>${TOOLS.filter(x => x !== t).map(card).join('')}</div></section>`
+       <section class="more"><div class="section-head"><h2>More free tools</h2></div><div class="tools-grid two" data-stagger>${TOOLS.filter(x => x !== t).map(card).join('')}</div></section>`
     : `<div class="tools-grid" data-stagger>${TOOLS.map(card).join('')}</div>
        <section class="more"><div class="cta-band"><span class="eyebrow" style="color:#93c5fd"><span class="dot"></span>Need more than tools?</span><h2 style="margin-top:1rem">Grow with real people, not bots.</h2><p>SEOTIZE combines real user engagement, AI content and a global CDN to lift your rankings.</p><div class="cta-buttons"><a href="/connect" class="btn btn-light btn-lg">Get Started Free <i class="ri-arrow-right-line"></i></a><a href="/#features" class="btn btn-outline-light btn-lg">See features</a></div></div></section>`}
   </div>
@@ -466,7 +466,7 @@ const CSS = String.raw`
 .howto{list-style:none;counter-reset:s;display:grid;gap:1.1rem}
 .howto li{counter-increment:s;display:flex;gap:.9rem;color:var(--text-2);line-height:1.6}
 .howto li::before{content:counter(s);flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--glow);color:var(--primary-ink);font-weight:700;font-size:.9rem}
-.faq-list{max-width:860px;margin:0 auto}
+.tfaq{max-width:1060px;margin-inline:auto}
 @media (max-width:820px){.guide{grid-template-columns:1fr;margin-top:3rem}}
 .tool{max-width:860px;margin:0 auto;padding:0;box-shadow:var(--shadow-lg)}
 .tool-head{border-radius:var(--radius-lg) var(--radius-lg) 0 0;display:flex;align-items:center;gap:.85rem;padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface-2)}
