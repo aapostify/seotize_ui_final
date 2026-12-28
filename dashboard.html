@@ -990,19 +990,6 @@ to {
 .user-dropdown.active {
   display: block;
 }
-.user-dropdown-item {
-  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; color: var(--text);
-  text-decoration: none; transition: var(--transition); cursor: pointer;
-}
-.user-dropdown-item:hover {
-  background: var(--bg-tertiary);
-}
-.user-dropdown-item i {
-  width: 1.25rem;
-}
-.user-dropdown-item.danger {
-  color: var(--error);
-}
 .sessions-section {
   max-height: 300px; overflow-y: auto;
 }
@@ -4103,22 +4090,20 @@ th, td {
             </div>
         </div>
     </div>
-    <div style="padding: 0.5rem 0;">
-        <a href="#" class="nav-item" onclick="showSessionsModal(); closeMobileProfileDropdown()" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.75rem;">
-            <i class="ri-device-line"></i>
-            <span>Active Sessions</span>
-            <span class="badge badge-primary" id="mobileDropdownSessionCount" style="margin-left: auto;"></span>
-        </a>
-        <a href="/tools" target="_blank" rel="noopener" class="nav-item" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.75rem;">
-            <i class="ri-magic-line"></i>
-            <span>Free Image Tools</span>
-        </a>
-        <div style="border-top: 1px solid var(--border); margin: 0.5rem 0;"></div>
-        <a href="#" class="nav-item" onclick="logout(); closeMobileProfileDropdown()" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.75rem; color: var(--error);">
-            <i class="ri-logout-box-line"></i>
-            <span>Sign Out</span>
-        </a>
-    </div>
+    <a class="acct-item" href="#" onclick="showSessionsModal(); closeMobileProfileDropdown()">
+<span class="acct-ico"><i class="ri-device-line"></i></span>
+<span class="acct-txt"><b>Active sessions</b><small id="mobileDropdownSessionCount">Only this device</small></span>
+<i class="ri-arrow-right-s-line acct-end"></i>
+</a>
+<a class="acct-item" href="/tools" target="_blank" rel="noopener">
+<span class="acct-ico"><i class="ri-magic-line"></i></span>
+<span class="acct-txt"><b>Free image tools</b><small>Opens in a new tab</small></span>
+<i class="ri-arrow-right-up-line acct-end"></i>
+</a>
+<a class="acct-item danger" href="#" onclick="logout(); closeMobileProfileDropdown()">
+<span class="acct-ico"><i class="ri-logout-box-r-line"></i></span>
+<span class="acct-txt"><b>Log out</b></span>
+</a>
 </div>
 <div class="user-menu-container">
 <div class="user-menu" onclick="toggleUserDropdown()">
@@ -4131,15 +4116,14 @@ th, td {
 </div>
 </div>
 <div class="user-dropdown" id="userDropdown">
-<a href="#" class="user-dropdown-item" onclick="showSessionsModal()">
-<i class="ri-device-line"></i>
-<span>Active Sessions</span>
-<span class="badge badge-primary" id="sessionCount"></span>
+<a class="acct-item" href="#" onclick="showSessionsModal()">
+<span class="acct-ico"><i class="ri-device-line"></i></span>
+<span class="acct-txt"><b>Active sessions</b><small id="sessionCount">Only this device</small></span>
+<i class="ri-arrow-right-s-line acct-end"></i>
 </a>
-<div style="border-top: 1px solid var(--border); margin: 0.5rem 0;"></div>
-<a href="#" class="user-dropdown-item danger" onclick="logout()">
-<i class="ri-logout-box-line"></i>
-<span>Logout</span>
+<a class="acct-item danger" href="#" onclick="logout()">
+<span class="acct-ico"><i class="ri-logout-box-r-line"></i></span>
+<span class="acct-txt"><b>Log out</b></span>
 </a>
 </div>
 </div>
@@ -4577,7 +4561,7 @@ function toggleMobileProfileDropdown(event) {
                 // Update session count (include current session)
                 const otherSessions = getOtherSessions();
                 const sessionCount = otherSessions.length + 1;
-                document.getElementById('mobileDropdownSessionCount').textContent = sessionCount;
+                document.getElementById('mobileDropdownSessionCount').textContent = sessionsLabel(sessionCount);
             }
         }
     }
@@ -4606,6 +4590,10 @@ function getOtherSessions() {
     const sessions = currentData.user?.sessions || [];
     // Filter out current session token
     return sessions.filter(session => session.token !== sessionToken);
+}
+// Second line of the "Active sessions" menu item
+function sessionsLabel(total) {
+    return total > 1 ? `Signed in on ${total} devices` : 'Only this device';
 }
 // Get Current Session
 function getCurrentSession() {
@@ -5212,7 +5200,7 @@ function updateUserInfo() {
     const totalSessions = otherSessions.length + 1;
     // Update both desktop and mobile session counts
     const desktopCountEl = document.getElementById('sessionCount');
-    if (desktopCountEl) desktopCountEl.textContent = totalSessions;
+    if (desktopCountEl) desktopCountEl.textContent = sessionsLabel(totalSessions);
     const mobileCountEl = document.getElementById('sessionCountMobile');
     if (mobileCountEl) mobileCountEl.textContent = totalSessions;
 }
@@ -15591,6 +15579,19 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-fon
 .user-menu:hover{border-color:var(--primary)}
 .user-avatar{background:linear-gradient(135deg,#2563eb,#06b6d4)!important;color:#fff!important;font-weight:700;border-radius:11px!important}
 .user-dropdown,.mobile-profile-dropdown{border-radius:16px!important;border:1px solid var(--border)!important;box-shadow:var(--shadow-lg)!important;overflow:hidden}
+.user-dropdown{min-width:264px;padding:.4rem}
+.acct-item{display:flex;align-items:center;gap:.75rem;padding:.55rem .6rem;border-radius:12px;color:var(--text);text-decoration:none;transition:background .2s}
+.mobile-profile-dropdown .acct-item{margin:.35rem .4rem}
+.acct-item:hover,.acct-item:focus-visible{background:var(--bg-tertiary)}
+.acct-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--glow);color:var(--primary);font-size:1.15rem}
+.acct-txt{flex:1;min-width:0;line-height:1.3}
+.acct-txt b{display:block;font-size:.92rem;font-weight:600}
+.acct-txt small{display:block;margin-top:.1rem;font-size:.79rem;color:var(--text-secondary)}
+.acct-end{color:var(--text-secondary);font-size:1.15rem;transition:transform .2s}
+.acct-item:hover .acct-end{transform:translateX(2px)}
+.acct-item.danger{color:var(--error)}
+.acct-item.danger .acct-ico{background:color-mix(in srgb,var(--error) 12%,transparent);color:inherit}
+.acct-item.danger:hover{background:color-mix(in srgb,var(--error) 8%,transparent)}
 .content{padding:1.75rem;width:100%;max-width:1480px;margin:0 auto;overflow:visible}
 
 /* ---------- Typography in content ---------- */
