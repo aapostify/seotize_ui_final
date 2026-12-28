@@ -1,0 +1,10 @@
+# Versioned library files never change, so browsers may keep them for a year.
+# Customer sites load some of them through seotize-engine.js and blog.js.
+/assets/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  ! Access-Control-Allow-Origin
+  Access-Control-Allow-Origin: *
+/assets/vendor/fonts/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
