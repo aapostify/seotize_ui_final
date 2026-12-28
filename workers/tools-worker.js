@@ -235,7 +235,7 @@ ${NAV}
        ${guide(t)}
        <section class="more"><div class="section-head"><span class="eyebrow"><span class="dot"></span>Keep going</span><h2>More free tools</h2></div><div class="tools-grid two" data-stagger>${TOOLS.filter(x => x !== t).map(card).join('')}</div></section>`
     : `<div class="tools-grid" data-stagger>${TOOLS.map(card).join('')}</div>
-       <section class="more"><div class="cta-band"><span class="eyebrow" style="color:#93c5fd"><span class="dot"></span>Need more than tools?</span><h2 style="margin-top:1rem">Grow with real people, not bots.</h2><p>SEOTIZE combines real user engagement, AI content and a global CDN to lift your rankings.</p><div class="cta-buttons"><a href="/connect.html" class="btn btn-light btn-lg">Get Started Free <i class="ri-arrow-right-line"></i></a><a href="/#features" class="btn btn-outline-light btn-lg">See features</a></div></div></section>`}
+       <section class="more"><div class="cta-band"><span class="eyebrow" style="color:#93c5fd"><span class="dot"></span>Need more than tools?</span><h2 style="margin-top:1rem">Grow with real people, not bots.</h2><p>SEOTIZE combines real user engagement, AI content and a global CDN to lift your rankings.</p><div class="cta-buttons"><a href="/connect" class="btn btn-light btn-lg">Get Started Free <i class="ri-arrow-right-line"></i></a><a href="/#features" class="btn btn-outline-light btn-lg">See features</a></div></div></section>`}
   </div>
 </main>
 ${FOOTER}${MNAV}
@@ -396,14 +396,14 @@ const NAV = `<header class="topnav" id="topnav">
     </ul></nav>
     <div class="nav-actions">
       <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle dark mode"><i id="themeIcon" class="ri-moon-line"></i></button>
-      <a href="/connect.html" class="btn btn-primary nav-cta" aria-label="Get Started"><span>Get Started</span><i class="ri-arrow-right-line"></i></a>
+      <a href="/connect" class="btn btn-primary nav-cta" aria-label="Get Started"><span>Get Started</span><i class="ri-arrow-right-line"></i></a>
     </div>
   </div>
 </header>`;
 
 const MNAV = `<nav class="mobile-nav" aria-label="Mobile">
   <div class="mobile-items"><span class="mobile-pill"></span>
-    <a href="/" class="mobile-item" data-key="home"><i class="ri-home-5-line"></i><span>Home</span></a><a href="/tools" class="mobile-item active" data-key="tools"><i class="ri-tools-line"></i><span>Tools</span></a><a href="/#pricing" class="mobile-item" data-key="pricing"><i class="ri-price-tag-3-line"></i><span>Pricing</span></a><a href="/blogs" class="mobile-item" data-key="blog"><i class="ri-article-line"></i><span>Blog</span></a><a href="/connect.html" class="mobile-item" data-key="connect"><i class="ri-user-star-line"></i><span>Connect</span></a>
+    <a href="/" class="mobile-item" data-key="home"><i class="ri-home-5-line"></i><span>Home</span></a><a href="/tools" class="mobile-item active" data-key="tools"><i class="ri-tools-line"></i><span>Tools</span></a><a href="/#pricing" class="mobile-item" data-key="pricing"><i class="ri-price-tag-3-line"></i><span>Pricing</span></a><a href="/blogs" class="mobile-item" data-key="blog"><i class="ri-article-line"></i><span>Blog</span></a><a href="/connect" class="mobile-item" data-key="connect"><i class="ri-user-star-line"></i><span>Connect</span></a>
   </div>
 </nav>
 <button class="to-top" aria-label="Back to top"><i class="ri-arrow-up-line"></i></button>`;
@@ -416,13 +416,13 @@ const FOOTER = `<footer class="footer">
         <p>Real people, real rankings. Human engagement, AI content and a global CDN &mdash; in one platform.</p>
       </div>
       <div><h2>Product</h2><ul>
-        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free SEO Tools</a></li><li><a href="/tools/image-optimizer">SEO Image Optimizer</a></li><li><a href="/tools/ai-background-remover">AI Background Remover</a></li><li><a href="/connect.html">Get Started</a></li>
+        <li><a href="/#features">Features</a></li><li><a href="/#pricing">Pricing</a></li><li><a href="/tools">Free SEO Tools</a></li><li><a href="/tools/image-optimizer">SEO Image Optimizer</a></li><li><a href="/tools/ai-background-remover">AI Background Remover</a></li><li><a href="/connect">Get Started</a></li>
       </ul></div>
       <div><h2>Company</h2><ul>
-        <li><a href="/about-us.html">About Us</a></li><li><a href="/contact-us.html">Contact Us</a></li><li><a href="/partner/">Become a Partner</a></li>
+        <li><a href="/about-us">About Us</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/partner/">Become a Partner</a></li>
       </ul></div>
       <div><h2>Resources</h2><ul>
-        <li><a href="/blogs">Blog</a></li><li><a href="/terms-of-service.html">Terms of Service</a></li><li><a href="/terms-of-service.html#privacy">Privacy Policy</a></li>
+        <li><a href="/blogs">Blog</a></li><li><a href="/terms-of-service">Terms of Service</a></li><li><a href="/terms-of-service#privacy">Privacy Policy</a></li>
       </ul></div>
     </div>
     <div class="footer-bottom">

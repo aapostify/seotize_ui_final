@@ -1,8 +1,7 @@
-// SEOTIZE Blog — single-file Cloudflare Worker that server-renders /blogs so search engines
+// SEOTIZE Blog — server-renders /blogs so search engines
 // get every article as real HTML (title, meta, canonical, Open Graph, JSON-LD and the body).
-// Route:    seotize.net/blogs*
-// Bindings: none. The page shell is the static /blogs page from the origin (same zone, so the
-//           subrequest skips this Worker); articles come from api.seotize.net.
+// Runs as a Cloudflare Pages Function (functions/blogs/[[path]].js), deployed with the site.
+// The page shell is the static blogs.html; articles come from api.seotize.net.
 //
 //   /blogs                 latest articles as crawlable links (?page=N for older pages)
 //   /blogs/<slug>/<id>     the article itself, opened in the reader
@@ -16,19 +15,21 @@ const PAGE_SIZE = 9;
 const LIST_TITLE = 'SEO Blog: Guides, Tips & AI Content Strategies | Seotize';
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
+    // Pages serves static files through ASSETS; a plain fetch() of our own URL would call this code again
+    const assets = env && env.ASSETS ? r => env.ASSETS.fetch(r) : fetch;
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
-    if (req.method !== 'GET' && req.method !== 'HEAD') return fetch(req);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return assets(req);
     if (path === '/blogs/sitemap.xml') return sitemap().catch(() => new Response('Unavailable', { status: 503, headers: { 'retry-after': '600' } }));
     if (path === '/blogs.html') return Response.redirect(SITE + '/blogs' + url.search, 301);
     const m = path.match(/^\/blogs\/[^/]+\/([^/]+)$/);
-    if (path !== '/blogs' && !m) return fetch(req);
+    if (path !== '/blogs' && !m) return assets(req);
     const id = m ? decode(m[1]) : url.searchParams.get('id');
     try {
-      return id ? await article(url, id) : await listing(url);
+      return id ? await article(url, id, assets) : await listing(url, assets);
     } catch (e) {
-      return unavailable(url);
+      return unavailable(url, assets);
     }
   }
 };
@@ -52,7 +53,7 @@ async function list(page, size = PAGE_SIZE, search = '') {
 
 // Articles that share the rarest-looking words of the title, topped up with the latest ones.
 // Linking by topic (not just "latest") is what keeps older articles reachable for crawlers.
-const COMMON = new Set('about after best better complete does from guide have increase into more most should that their these this tips traffic ultimate using what when where which will with your 2024 2025 2026'.split(' '));
+const COMMON = new Set('about after best better bring change complete does fix from google keep make must one page pages quick reader readers rank ranking search seo simple small site today visitors want ways website guide have increase into more most should that their these this tips traffic ultimate using what when where which will with your 2024 2025 2026'.split(' '));
 const words = s => [...new Set(String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3 && !COMMON.has(w)))];
 async function related(a, id) {
   const own = words(a.subject), terms = [...own].sort((x, y) => y.length - x.length).slice(0, 3);
@@ -62,8 +63,8 @@ async function related(a, id) {
   return [...all.values()].sort((x, y) => score(y) - score(x)).slice(0, 6);
 }
 
-async function shell(url) {
-  const r = await fetch(new URL('/blogs', url.origin), { headers: { accept: 'text/html' } });
+async function shell(url, assets) {
+  const r = await assets(new Request(new URL('/blogs', url.origin), { headers: { accept: 'text/html' } }));
   if (!r.ok) throw new Error('shell ' + r.status);
   return r;
 }
@@ -137,15 +138,15 @@ const html = (res, status = 200) => new Response(res.body, {
 // ---------- Pages ----------
 
 // API down: visitors still get the page (it retries in the browser), crawlers are told to come back.
-async function unavailable(url) {
+async function unavailable(url, assets) {
   const headers = { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'retry-after': '600' };
-  const body = await shell(url).then(r => r.body, () => '<h1>The blog is briefly unavailable</h1><p>Please try again in a few minutes.</p>');
+  const body = await shell(url, assets).then(r => r.body, () => '<h1>The blog is briefly unavailable</h1><p>Please try again in a few minutes.</p>');
   return new Response(body, { status: 503, headers });
 }
 
-async function listing(url) {
+async function listing(url, assets) {
   const page = Math.max(1, parseInt(url.searchParams.get('page')) || 1);
-  const [res, l] = await Promise.all([shell(url), list(page)]);
+  const [res, l] = await Promise.all([shell(url, assets), list(page)]);
   if (page > l.pages) return Response.redirect(SITE + '/blogs', 302);
   const canon = SITE + '/blogs' + (page > 1 ? '?page=' + page : '');
   const title = page > 1 ? `SEO Blog - Page ${page} | Seotize` : LIST_TITLE;
@@ -168,8 +169,8 @@ const TOOL_LINKS = [
   [/image|webp|avif|page speed|core web vitals|loading|performance/i, '/tools/image-optimizer', 'SEO Image Optimizer', 'Compress images and convert them to WebP or AVIF. Free, no sign-up.']
 ];
 
-async function article(url, id) {
-  const [res, a] = await Promise.all([shell(url), api('/blog/' + encodeURIComponent(id))]);
+async function article(url, id, assets) {
+  const [res, a] = await Promise.all([shell(url, assets), api('/blog/' + encodeURIComponent(id))]);
   if (!a || !a.subject) {
     const rw = new HTMLRewriter()
       .on('title', inner('Article not found | Seotize Blog', false))
