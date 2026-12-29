@@ -7,10 +7,10 @@
             DO_TASK: 'https://api.seotize.net/do-task'
         },
         CDN: {
-            CRYPTO: 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js',
+            CRYPTO: 'https://seotize.net/assets/vendor/crypto-js-4.1.1/crypto-js.min.js',
             TURNSTILE: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onloadTurnstileCallback',
-            SWEETALERT: 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-            GSAP: 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js'
+            SWEETALERT: 'https://seotize.net/assets/vendor/sweetalert2-11.26.42/sweetalert2.all.min.js',
+            GSAP: 'https://seotize.net/assets/vendor/gsap-3.12.2/gsap.min.js'
         },
         COIN: {
             SIZE: 55,

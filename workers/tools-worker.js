@@ -271,11 +271,8 @@ function render(url, env, o, status = 200) {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${SITE}${o.path}">
 ${t ? schema(t) : ''}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@800&family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css">
+<link rel="stylesheet" href="/assets/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/vendor/remixicon-4.0.0/remixicon.css">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -312,8 +309,8 @@ ${HEADER}
 ${FOOTER}
 ${MNAV}
 <button class="to-top" aria-label="Back to top"><i class="ri-arrow-up-line"></i></button>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script defer src="/assets/vendor/gsap-3.12.2/gsap.min.js"></script>
+<script defer src="/assets/vendor/gsap-3.12.2/ScrollTrigger.min.js"></script>
 <script defer src="/assets/site.js"></script>
 <script>addEventListener('DOMContentLoaded',()=>{${MINIJS}})</script>
 ${t ? `<script>addEventListener('DOMContentLoaded',()=>{${TOOLJS}${SCRIPT[t.slug]}})</script>` : ''}
@@ -689,7 +686,7 @@ G&&G.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
   .fromTo(stg,{y:30,opacity:0},{y:0,opacity:1,duration:.8},'-=.7');
 G&&G.to('.qph i',{scale:1.08,opacity:.55,duration:1.4,ease:'sine.inOut',yoyo:true,repeat:-1});
 document.head.appendChild(Object.assign(document.createElement('script'),{
-  src:'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',async:true,
+  src:'/assets/vendor/qrcode-generator-1.4.4/qrcode.min.js',async:true,
   onload:()=>{qrcode.stringToBytesFuncs&&(qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8']);update()},
   onerror:()=>fail('Could not load the QR engine, please refresh the page')}));
 update();

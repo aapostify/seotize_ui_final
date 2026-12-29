@@ -5,18 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SEOTIZE Dashboard</title>
 <!-- Fonts & Icons -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="/assets/vendor/fonts/fonts.css" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link href="https://cdn.jsdelivr.net/npm/remixicon@4.0.0/fonts/remixicon.css" rel="stylesheet">
+<link href="/assets/vendor/remixicon-4.0.0/remixicon.css" rel="stylesheet">
 <!-- Libraries -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="/assets/vendor/chart-4.4.0/chart.umd.js"></script>
+<script src="/assets/vendor/gsap-3.12.2/gsap.min.js"></script>
+<script src="/assets/vendor/gsap-3.12.2/TextPlugin.min.js"></script>
+<script src="/assets/vendor/sweetalert2-11.26.42/sweetalert2.all.min.js"></script>
 <style>
 :root {
   --primary: #2563eb; --primary-dark: #1e40af; --primary-light: #3b82f6; --secondary: #10b981;
@@ -2253,41 +2250,6 @@ to {
   z-index: 10000 !important;
   background: rgba(0, 0, 0, 0.5) !important;
 }
-.sessions-modal-custom {
-  width: 95vw !important;
-}
-.sessions-modal-container {
-  text-align: left; font-size: 0.9rem;
-}
-.sessions-section-title {
-  font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 1rem 0; padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem;
-}
-.sessions-section-title:first-child {
-  margin-top: 0;
-}
-.session-card {
-  display: flex; align-items: flex-start; gap: 1rem; background: var(--card);
-  border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 1rem;
-}
-.session-card--current {
-  border-left: 4px solid var(--success); background: rgba(16, 185, 129, 0.05);
-}
-.session-icon {
-  font-size: 1.75rem; color: var(--text-secondary); margin-top: 0.25rem;
-}
-.session-details {
-  flex: 1;
-}
-.session-main-info {
-  font-weight: 600; color: var(--text); margin-bottom: 0.5rem;
-}
-.session-meta-info {
-  font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.25rem;
-}
-.session-actions {
-  margin-left: auto;
-}
 .swal2-footer {
   border-top: 1px solid var(--border) !important; margin-top: 1.5rem !important; padding-top: 1.5rem !important;
 }
@@ -3921,11 +3883,6 @@ th, td {
   display: none !important;
 }
 }
-@media (min-width: 900px) {
-.sessions-modal-custom {
-  width: 800px !important; ;
-}
-}
 </style>
 </head>
 <body data-theme="light">
@@ -4601,73 +4558,45 @@ function getCurrentSession() {
     // Find current session token
     return sessions.find(session => session.token === sessionToken);
 }
-// [NEW] Rebuilt Active Sessions Modal using SweetAlert2
+// Active sessions window: this device first, then every other sign-in
 function showSessionsModal() {
-    // Close any other open modals first
     document.getElementById('userDropdown').classList.remove('active');
-    const otherSessions = getOtherSessions();
-    const currentSession = getCurrentSession();
-    // Helper to create a single session card
-    const createSessionCard = (session, isCurrent = false) => {
-        const createdDate = new Date(session.timestamp);
-        const expiresDate = new Date(session.expires_at);
-        const isExpired = expiresDate < new Date();
-        return `
-        <div class="session-card ${isCurrent ? 'session-card--current' : ''}">
-            <div class="session-icon">
-                <i class="ri-computer-line"></i>
+    const others = getOtherSessions();
+    const current = getCurrentSession();
+    let names = null;
+    try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (_) {}
+    const day = d => isNaN(d) ? '' : d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
+    const row = (session, isCurrent) => {
+        const cc = String(session.country_code || '').toUpperCase().replace(/^UK$/, 'GB');
+        const known = /^[A-Z]{2}$/.test(cc);
+        let place = 'Unknown location';
+        if (known) { place = cc; try { place = names?.of(cc) || cc; } catch (_) {} }
+        const flag = known ? String.fromCodePoint(...[...cc].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '<i class="ri-global-line"></i>';
+        const start = day(new Date(session.timestamp));
+        const endDate = new Date(session.expires_at), end = day(endDate), expired = endDate < new Date();
+        return `<li class="sess${isCurrent ? ' sess-current' : ''}">
+            <span class="sess-ico" aria-hidden="true">${flag}</span>
+            <div class="sess-txt">
+                <b>${escapeHtml(place)}${isCurrent ? '<em>This device</em>' : ''}</b>
+                <span class="sess-ip">${escapeHtml(session.ip_address || 'IP unknown')}</span>
+                ${start ? `<span>Signed in ${escapeHtml(start)}</span>` : ''}
+                ${end ? `<span>${expired ? 'Expired' : 'Expires'} ${escapeHtml(end)}</span>` : ''}
             </div>
-            <div class="session-details">
-                <div class="session-main-info">
-                    ${session.country_code} - ${session.ip_address}
-                    ${isCurrent ? '<span class="badge badge-success" style="margin-left: 0.5rem;">This Device</span>' : ''}
-                    ${isExpired ? '<span class="badge badge-danger" style="margin-left: 0.5rem;">Expired</span>' : ''}
-                </div>
-                <div class="session-meta-info">
-                    <span><strong>Created:</strong> ${createdDate.toLocaleString()}</span>
-                    <span><strong>Expires:</strong> ${isExpired ? 'Already Expired' : expiresDate.toLocaleString()}</span>
-                </div>
-            </div>
-            ${!isCurrent ? `
-                <div class="session-actions">
-                    <button class="btn btn-sm btn-danger" onclick="revokeSession('${session.token}')">Revoke</button>
-                </div>
-            ` : ''}
-        </div>
-        `;
+            ${isCurrent ? '' : `<button type="button" class="sess-out" data-token="${escapeHtml(session.token)}" onclick="revokeSession(this.dataset.token)" aria-label="Sign out the session in ${escapeHtml(place)}">Sign out</button>`}
+        </li>`;
     };
-    let modalHtml = `
-    <div class="sessions-modal-container">
-        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Manage your active login sessions. For security, revoke any sessions you don't recognize.</p>
-        ${currentSession ? `
-            <h3 class="sessions-section-title"><i class="ri-shield-check-line"></i>Current Session</h3>
-            ${createSessionCard(currentSession, true)}
-        ` : ''}
-        ${otherSessions.length > 0 ? `
-            <h3 class="sessions-section-title"><i class="ri-device-line"></i>Other Active Sessions</h3>
-            <div>
-                ${otherSessions.map(session => createSessionCard(session)).join('')}
-            </div>
-            <button class="btn btn-danger" onclick="revokeAllSessions()"><i class="ri-logout-box-r-line"></i> Revoke All Other Sessions (${otherSessions.length})</button>
-        ` : `
-            <div class="empty-state" style="padding: 1rem 0;">
-                <div class="empty-state-icon"><i class="ri-shield-star-line"></i></div>
-                <div class="empty-state-title" style="font-size: 1.2rem;">You're only logged in here.</div>
-                <p class="empty-state-description">No other active sessions were found.</p>
-            </div>
-        `}
-    </div>`;
     Swal.fire({
-        title: 'Active Sessions',
-        html: modalHtml,
+        html: `<div class="dlg-handle"></div>
+        <div class="sess-box">
+            <h3 class="dlg-title">Active sessions</h3>
+            <p class="sess-lead">${others.length ? 'See a sign-in you don\'t recognize? Sign it out.' : 'You are only signed in here.'}</p>
+            <ul class="sess-list">${current ? row(current, true) : ''}${others.map(o => row(o, false)).join('')}</ul>
+            ${others.length > 1 ? `<button type="button" class="sess-all" onclick="revokeAllSessions()"><i class="ri-logout-box-r-line"></i>Sign out all ${others.length} other sessions</button>` : ''}
+        </div>`,
         showConfirmButton: false,
         showCloseButton: true,
-        width: '95vw',
-        customClass: {
-            popup: 'sessions-modal-custom',
-            footer: 'swal2-footer',
-            closeButton: 'swal2-close'
-        }
+        customClass: { container: 'dlg-container', popup: 'dlg-swal sess-swal', htmlContainer: 'dlg-html', closeButton: 'sess-close' },
+        ...DLG_ANIM
     });
 }
 // [NEW] Updated to work with SweetAlert2
@@ -5204,12 +5133,9 @@ function updateUserInfo() {
     const mobileCountEl = document.getElementById('sessionCountMobile');
     if (mobileCountEl) mobileCountEl.textContent = totalSessions;
 }
-// Chart.js comes from jsDelivr in <head>; if that was blocked or failed, load it from
-// another CDN and then draw. Every chart goes through this, so none stays blank.
-const CHART_JS_FALLBACKS = [
-    'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js',
-    'https://unpkg.com/chart.js@4.4.0/dist/chart.umd.min.js'
-];
+// If the Chart.js tag in <head> failed, load it once more and then draw.
+// Every chart goes through this, so none stays blank.
+const CHART_JS_FALLBACKS = ['/assets/vendor/chart-4.4.0/chart.umd.js?retry'];
 let chartJsLoading = null;
 function withChart(draw) {
     if (window.Chart) return draw();
@@ -11288,10 +11214,10 @@ function initializeTaskCountryMap(countryVisits) {
         boot();
     } else {
         Promise.resolve()
-            .then(() => add('am5-core',     'https://cdn.amcharts.com/lib/5/index.js'))
-            .then(() => add('am5-map',      'https://cdn.amcharts.com/lib/5/map.js'))
-            .then(() => add('am5-worldlow', 'https://cdn.amcharts.com/lib/5/geodata/worldLow.js'))
-            .then(() => add('am5-animated', 'https://cdn.amcharts.com/lib/5/themes/Animated.js'))
+            .then(() => add('am5-core',     '/assets/vendor/amcharts-5.26.0/index.js'))
+            .then(() => add('am5-map',      '/assets/vendor/amcharts-5.26.0/map.js'))
+            .then(() => add('am5-worldlow', '/assets/vendor/amcharts-5.26.0/worldLow.js'))
+            .then(() => add('am5-animated', '/assets/vendor/amcharts-5.26.0/Animated.js'))
             .then(() => {
                 let tries = 0;
                 const t = setInterval(() => {
@@ -14656,10 +14582,10 @@ function initializeCountryMap(user) {
     boot();
   } else {
     Promise.resolve()
-      .then(() => add('am5-core',     'https://cdn.amcharts.com/lib/5/index.js'))
-      .then(() => add('am5-map',      'https://cdn.amcharts.com/lib/5/map.js'))
-      .then(() => add('am5-worldlow', 'https://cdn.amcharts.com/lib/5/geodata/worldLow.js'))
-      .then(() => add('am5-animated', 'https://cdn.amcharts.com/lib/5/themes/Animated.js'))
+      .then(() => add('am5-core',     '/assets/vendor/amcharts-5.26.0/index.js'))
+      .then(() => add('am5-map',      '/assets/vendor/amcharts-5.26.0/map.js'))
+      .then(() => add('am5-worldlow', '/assets/vendor/amcharts-5.26.0/worldLow.js'))
+      .then(() => add('am5-animated', '/assets/vendor/amcharts-5.26.0/Animated.js'))
       .then(() => {
         let tries = 0;
         const t = setInterval(() => {
@@ -16052,6 +15978,25 @@ html:has(.pg),html:has(.pg) body,.main-content:has(.pg),.content:has(.pg){overfl
 .dlg-hide{animation:dlgOut .15s ease-in both}
 @keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.96)}}
 @keyframes dlgOut{to{opacity:0;transform:scale(.96)}}
+.swal2-popup.dlg-swal.sess-swal{width:min(480px,100%)!important}
+.sess-box{text-align:left}
+.sess-lead{margin:.3rem 2rem 1.1rem 0;font-size:.9rem;color:var(--text-secondary)}
+.sess-list{list-style:none;margin:0 -.5rem;padding:0 .5rem;max-height:min(420px,52vh);overflow-y:auto;overscroll-behavior:contain}
+.sess{display:flex;align-items:flex-start;gap:.85rem;padding:.9rem 0;border-top:1px solid var(--border)}
+.sess-current{padding:.9rem;margin-bottom:.5rem;border:0;border-radius:16px;background:var(--bg-tertiary)}
+.sess-current+.sess{border-top:0}
+.sess-ico{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--glow);color:var(--primary);font-size:1.3rem;line-height:1}
+.sess-txt{flex:1;min-width:0;display:grid;gap:.12rem;font-size:.82rem;line-height:1.45;color:var(--text-secondary)}
+.sess-txt b{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;font-size:.95rem;font-weight:600;color:var(--text)}
+.sess-txt em{font-style:normal;font-size:.8rem;font-weight:600;color:var(--success)}
+.sess-ip{overflow-wrap:anywhere}
+.sess-out,.sess-all{border:1px solid var(--border);background:transparent;color:var(--error);font:600 .84rem 'Inter',sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.sess-out{flex:none;align-self:center;min-height:40px;padding:0 .9rem;border-radius:11px}
+.sess-all{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;height:46px;margin-top:1rem;border-radius:13px;font-size:.9rem}
+.sess-out:hover,.sess-all:hover{border-color:var(--error);background:color-mix(in srgb,var(--error) 8%,transparent)}
+.sess-out:focus-visible,.sess-all:focus-visible{outline:2px solid var(--error);outline-offset:2px}
+.swal2-popup .swal2-close.sess-close{position:absolute!important;top:.9rem!important;right:.9rem!important;width:38px!important;height:38px!important;margin:0!important;border-radius:11px!important;font-size:1.6rem!important;color:var(--text-secondary)!important;background:transparent!important}
+.swal2-popup .swal2-close.sess-close:hover{background:var(--bg-tertiary)!important;color:var(--text)!important}
 /* Phones: confirm + notice open as a bottom sheet, thumb-friendly stacked buttons */
 @media (max-width:560px){
   .dlg-container:not(.busy-container){padding:0!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:stretch!important}
